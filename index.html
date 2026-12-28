@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Night</title>
+<style>
+:root{--ink:#202536;--cream:#fff5e5;--gold:#f5c66a;--coral:#e4603f;--display:"Segoe UI Black","Arial Black",Arial,sans-serif;--body:"Segoe UI",system-ui,Roboto,sans-serif;--hand:"Segoe Print","Bradley Hand","Marker Felt","Comic Sans MS",cursive;--emo:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:20px/1.4 var(--body);color:#fff;background:#171b29;overflow-x:hidden}
+body.who{background:
+ radial-gradient(ellipse 46% 13% at 50% 93%,#f6d58d59,#0000 72%),
+ linear-gradient(#0000 0 84%,#1c070d 84% 84.6%,#3d1720 84.6%,#22090f),
+ linear-gradient(100deg,#0000 41%,#f6d58d26 47%,#f6d58d3d 50%,#f6d58d26 53%,#0000 59%),
+ radial-gradient(ellipse 58% 80% at 50% 38%,#f6d58d47,#0000 70%),
+ radial-gradient(ellipse 75% 95% at 50% 45%,#0000 35%,#17050ac9),
+ repeating-linear-gradient(90deg,#4c1424 0,#6f2136 26px,#7f283f 44px,#5d1a2c 70px,#4c1424 88px);background-attachment:fixed}
+body.board{background:#2f8a9c}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:none}.board #cv{display:block}
+#app{position:relative;min-height:100%;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:#ffffff1f;color:#fff;border-radius:14px;padding:11px 20px;font-weight:600;touch-action:manipulation;transition:background .15s,transform .1s}
+button:hover:not(:disabled){background:#ffffff38}button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.6;cursor:not-allowed}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.main{background:linear-gradient(#ffdb8c,var(--gold));color:var(--ink);font-weight:700;font-size:clamp(20px,1.8vw,26px);padding:.55em 1.5em;box-shadow:0 5px 0 #a87a2c,0 14px 26px #0005}
+button.main:hover:not(:disabled){background:linear-gradient(#ffe6ab,#fbd27e)}button.main:active{box-shadow:0 2px 0 #a87a2c}
+.small{font-size:16px;padding:7px 16px}
+h1,h2,.d{font-family:var(--display);font-weight:900;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:anywhere}
+.eye{font-weight:700;font-size:18px;color:var(--gold)}
+.big{font-size:clamp(34px,min(5vw,9.4vh),76px)}.huge{font-size:clamp(56px,min(11vw,22vh),170px)}
+.gold{color:var(--gold)}
+.how{font-size:clamp(19px,1.65vw,24px);max-width:32em;text-wrap:balance;color:#ffffffd9}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.bar{position:relative;z-index:2;display:flex;gap:14px;align-items:center;padding:0 24px;height:58px}.bar>.ttl{flex:1;font-weight:700;font-size:19px}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(14px,3vh,30px);padding:4px clamp(20px,5vw,90px) 30px}
+.stage>*{position:relative}.paper{z-index:0}.stage>*:not(.paper){z-index:1}
+.pop{animation:pop .2s ease-out}@keyframes pop{from{transform:scale(.95);opacity:0}}
+.av{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;font:400 1em/1 var(--emo);background:var(--c,#fff);flex:none;box-shadow:inset 0 -.12em .2em #0003}
+input[type=text],textarea,select{border:2px solid #20253633;border-radius:14px;padding:10px 16px;background:#fff;color:var(--ink);min-width:0;font:inherit}
+.err{color:#ffb3a1;font-weight:600;font-size:17px}
+/* home */
+.hub{flex:1;display:flex;flex-direction:column;padding:16px clamp(18px,2.4vw,36px) 24px;gap:14px;background:radial-gradient(ellipse 80% 60% at 50% 0,#2c3350,#171b29 75%)}
+.top{display:flex;gap:22px;align-items:center}.top h1{font-size:clamp(30px,2.9vw,44px);flex:1}
+.crew{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.crew form{display:flex;flex:1;min-width:290px;gap:8px}.crew input{flex:1;background:#ffffff14;border-color:#ffffff38;color:#fff;padding:6px 16px}.crew input::placeholder{color:#ffffffa8}
+.tag{display:inline-flex;align-items:center;gap:7px;background:#ffffff1a;border-radius:99px;padding:3px 4px 3px 4px;font-weight:600;font-size:16px}.tag button{background:none;padding:2px 9px;font-size:13px;border-radius:99px;color:#ffffffb0}
+.covers{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cover{position:relative;overflow:hidden;border-radius:26px;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;padding:26px 32px;box-shadow:0 20px 50px #0007}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}.cover>*:not(svg){position:relative}
+.cover:before{content:"";position:absolute;inset:30% 0 0;z-index:1;background:linear-gradient(#0000,var(--sh) 78%)}.cover>*:not(svg){z-index:2}
+.cover h2{font-size:clamp(38px,4.3vw,68px)}.cover p{font-size:clamp(18px,1.4vw,21px);max-width:24em}
+.c1{--sh:#2a0a13f0}.c2{--sh:#0f3630f0}
+/* who said that */
+.who .bar:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;background:radial-gradient(circle,#fff3cf 0 3px,#f5c66a8c 4px,#0000 7px) 50% 0/38px 14px}
+.who .bar{background:#2b0b14cc;border-bottom:2px solid #b98a3c}
+.paper{position:relative;color:var(--ink);background:radial-gradient(ellipse at 30% 0,#fffdf7,#fff0d8);border-radius:26px;box-shadow:0 26px 60px #0009,inset 0 0 0 1px #fff;padding:38px 60px;width:min(1000px,88vw);min-height:min(30vh,250px);display:grid;place-items:center;font:700 clamp(28px,min(3.5vw,6.6vh),54px)/1.25 var(--hand);text-wrap:balance;overflow-wrap:anywhere}
+.paper.long{font-size:clamp(23px,min(2.5vw,4.7vh),38px)}
+.paper:before{content:"“";position:absolute;left:22px;top:2px;font:900 110px/1 Georgia,serif;color:var(--gold)}
+.paper.mini{min-height:0;padding:20px 60px;font-size:clamp(21px,min(2.1vw,4vh),32px)}.paper.mini:before{font-size:70px}
+.paper.flip{animation:flip .45s ease-out}@keyframes flip{from{transform:perspective(900px) rotateX(85deg);opacity:.3}}
+.paper.ask{font:900 clamp(32px,min(4.3vw,8vh),66px)/1.12 var(--display);letter-spacing:-.015em}.paper.ask:before{content:none}
+.whois{display:flex;gap:24px;align-items:center;justify-content:center;font-size:clamp(46px,min(6vw,11vh),92px)}
+.stamp{font:900 clamp(36px,min(5vw,9vh),76px)/1 var(--display);padding:.2em .55em .24em;border-radius:18px;transform:rotate(-3deg);background:var(--coral);color:#fff;box-shadow:0 14px 34px #0007;animation:stamp .22s ease-in}.stamp.ok{background:var(--gold);color:var(--ink)}
+@keyframes stamp{from{transform:rotate(6deg) scale(2.4);opacity:0}}
+.fav{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;width:min(1250px,94vw)}.fav button{text-align:left;font-size:17px;line-height:1.3;font-weight:500;padding:10px 16px}.fav b{display:block;color:var(--gold);font-size:16px}
+.tally{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;max-width:900px}
+/* dare island */
+.rail{display:flex;gap:8px;align-items:center;font-size:17px;font-weight:600}.rail span.r{display:flex;gap:7px;align-items:center;background:#123a35c4;border-radius:99px;padding:4px 14px 4px 5px}.rail .me{background:var(--gold)!important;color:var(--ink)}
+.dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:26px;align-items:center;background:#17403a;border-radius:26px;padding:12px 16px 14px 20px;box-shadow:0 14px 34px #0008,inset 0 1px 0 #ffffff30;white-space:nowrap}
+.dock .av{font-size:36px}.dock .d{font-size:30px}.dock .sub{font-size:17px;color:#ffffffcc}
+.die{width:66px;height:66px;background:linear-gradient(145deg,#fff,#e9dfcf);border-radius:16px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;place-items:center;box-shadow:0 5px 0 #b9ab93,0 10px 16px #0005}.die i{width:12px;height:12px;border-radius:50%}.die i.on{background:var(--ink)}
+.over{position:fixed;inset:0;z-index:1;display:grid;place-items:center;background:#0b1f25a3;padding:64px 20px 20px;overflow:auto}
+.card{background:radial-gradient(ellipse at 30% 0,#fffdf7,#fff0d8);color:var(--ink);border-radius:28px;box-shadow:0 30px 70px #000a;padding:28px 36px 34px;width:min(780px,94vw);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.card .how{color:#202536cc}.card h1{font-size:clamp(28px,min(3.5vw,6.6vh),52px)}
+.card .kind{font-weight:700;font-size:18px;padding:5px 18px;border-radius:99px;background:var(--k);color:var(--kt)}
+.card button:not(.main),dialog button:not(.main){background:#20253614;color:var(--ink)}.card button:not(.main):hover,dialog button:not(.main):hover:not(:disabled){background:#2025362b}
+.card :focus-visible,dialog :focus-visible{outline-color:var(--ink)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px;width:100%}.pick button{display:flex;gap:8px;align-items:center;padding:6px 10px 6px 6px;font-size:17px;text-align:left;line-height:1.15;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;top:44%;translate:-50% -50%;background:var(--coral);color:#fff;font:900 clamp(26px,3.4vw,46px)/1.15 var(--display);padding:16px 34px;border-radius:22px;animation:pop .2s;text-align:center;max-width:90vw;box-shadow:0 20px 50px #0008}
+/* dialog */
+dialog{margin:auto;border:0;border-radius:26px;padding:26px 30px;width:min(700px,94vw);max-height:92vh;background:#fffaf0;color:var(--ink);box-shadow:0 30px 80px #000b}dialog::backdrop{background:#0d101bbd}
+dialog h2{font-size:30px;flex:1}dialog h3{font-size:18px;margin:18px 0 8px}dialog .err{color:#a32c12}dialog a{color:inherit;font-weight:600}
+.seg{display:inline-flex;background:#20253614;border-radius:14px;padding:4px;gap:4px}.seg button{background:none!important;padding:7px 20px;border-radius:11px}.seg [aria-pressed=true]{background:var(--ink)!important;color:#fff!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}.pl{display:flex;gap:9px;align-items:center;padding:3px 0;font-size:18px}.pl b{flex:1;font-weight:600}.pl button{padding:4px 12px;font-size:15px}
+.cc{display:flex;gap:10px;border-bottom:1px solid #0002;padding:6px 0;font-size:17px}.cc span{flex:1;overflow-wrap:anywhere}
+.key{display:flex;gap:20px;flex-wrap:wrap;font-size:17px}.key i{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:7px}
+.bit{position:fixed;top:-24px;width:10px;height:16px;border-radius:2px;pointer-events:none;animation:fall linear forwards;z-index:3}@keyframes fall{to{transform:translateY(112vh) rotate(800deg)}}
+@media(max-width:900px){.covers,.two{grid-template-columns:1fr}.names{grid-template-columns:repeat(3,1fr)}.rail .r:not(.me){display:none}.dock{gap:12px}.dock .die{display:none}}
+@media(prefers-reduced-motion:reduce){.pop,.stamp,.toast,.paper.flip{animation:none}.bit{display:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas><div id="app"></div><dialog id="dlg"></dialog>
+<script>
+/* ---------- CONTENT. 0 mild, 1 cheeky, 2 spicy. ---------- */
+const Q=[
+[0,"What is the dumbest thing you've ever spent money on?"],
+[0,"What do you do when you're home alone?"],
+[0,"What is a lie you've told for years?"],
+[0,"What is the pettiest thing you've ever done?"],
+[0,"What did you do as a kid that your parents still don't know about?"],
+[0,"What is the weirdest thing in your room right now?"],
+[0,"If you were arrested tonight, what would it be for?"],
+[0,"What is your most useless talent?"],
+[0,"What is the worst excuse you've ever used?"],
+[0,"What do you secretly judge people for?"],
+[1,"What was your worst date ever?"],
+[1,"What is your biggest ick?"],
+[1,"What is the most embarrassing thing you've done for a crush?"],
+[1,"What is the worst text you've sent to the wrong person?"],
+[1,"What did you do the last time you were properly drunk?"],
+[1,"What is the pettiest reason you've stopped seeing someone?"],
+[1,"What is your most toxic trait?"],
+[1,"What would your ex warn people about?"],
+[1,"What is something you've done to get over someone?"],
+[1,"What is the best lie you've told on a date?"],
+[1,"Which celebrity would you leave your life for, and why?"],
+[1,"What is your go-to move when you fancy someone?"],
+[1,"What have you done that would get you fired if they knew?"],
+[1,"What is the most desperate thing you've done for attention?"],
+[1,"What secret opinion do you have about this group?"],
+[1,"What was going through your head during your first kiss?"],
+[2,"What is your weirdest turn-on?"],
+[2,"Where is the riskiest place you've got intimate?"],
+[2,"What is the most awkward thing that has happened to you in bed?"],
+[2,"What is the boldest message you've ever sent?"],
+[2,"What is something you'd still like to try?"],
+[2,"What has someone said to you in bed that you'll never forget?"],
+[2,"What is the closest you've come to being caught?"],
+[2,"Describe your love life as a film title"],
+[2,"What is your secret rule for a one-night stand?"],
+[2,"What is the least sexy thing you've done in a sexy moment?"]];
+const DECK={"dare":[[0,"Do your best evil laugh until someone joins in"],[0,"Sing the chorus of a song the group picks"],[0,"Do an impression of {p} until someone guesses who"],[0,"Do a dramatic slow-motion run across the room"],[0,"Sell {p} their own shoes in 20 seconds"],[0,"Dance with no music for 20 seconds"],[0,"Give a victory speech for finding your keys"],[1,"Use your worst pick-up line on {p}"],[1,"Read your last sent message in a sultry voice"],[1,"Propose to the nearest bottle"],[1,"Show the 7th photo in your camera roll"],[1,"Do a runway walk like you own the place"],[1,"Leave {p} a fake breakup speech"],[1,"Order food as seductively as you can"],[1,"Let the group choose your next story caption"],[1,"Do a sexy dance with a chair"],[1,"Call a friend and tell them you're getting married"],[1,"Describe {p} as a dating profile"],[1,"Act out your morning-after face"],[1,"Twerk or do push-ups. Ten seconds"],[2,"Read out your most recent flirty message, no names"],[2,"Act out your best fake moan, about food"],[2,"Describe your last meal like an erotic novel"],[2,"Tell {p} what you'd wear to seduce a stranger"],[2,"Do your best bedroom eyes at three people"]],"spill":[[0,"What is the dumbest way you've been injured?"],[0,"Who here would you call from jail?"],[0,"What is the biggest lie you've told your parents?"],[0,"What song are you ashamed to love?"],[0,"What is the most childish thing you still do?"],[0,"Who here would you least trust with a secret?"],[0,"What is the worst gift you pretended to love?"],[1,"What is your biggest ick?"],[1,"What was your worst date ever?"],[1,"Who was your most embarrassing crush?"],[1,"What is the pettiest reason you dumped someone?"],[1,"Have you ever stalked an ex's new partner online?"],[1,"Who here has the best love life, do you think?"],[1,"What is the most desperate text you've ever sent?"],[1,"What is your go-to move when you like someone?"],[1,"Who here would you date if you had to pick?"],[1,"What is the worst thing you've done drunk?"],[1,"What was your first kiss like? Rate it out of 10"],[1,"What would your ex say is your worst habit?"],[1,"Have you ever faked an emergency to leave a date?"],[1,"What is your most toxic trait in a relationship?"],[2,"What is your weirdest turn-on?"],[2,"Where is the riskiest place you've hooked up?"],[2,"Have you ever been walked in on?"],[2,"What is one thing you'd still like to try?"],[2,"Have you ever faked it? How good was the acting?"],[2,"What is the boldest message you've ever sent?"]],"likely":[[0,"get lost with the map open"],[0,"join a cult for the snacks"],[0,"cry at an advert"],[0,"say \"on my way\" from bed"],[0,"die first in a horror movie"],[0,"laugh at a funeral"],[0,"get scammed by a fake prince"],[0,"become famous for something stupid"],[0,"fall asleep at this party"],[1,"text their ex tonight"],[1,"have a secret dating profile"],[1,"flirt their way out of a fine"],[1,"forget their date's name"],[1,"like a crush's photo from 2014"],[1,"get banned from a bar"],[1,"wake up with a mystery tattoo"],[1,"marry someone after three weeks"],[1,"fancy a friend's sibling"],[1,"screenshot a chat and send it to the same person"],[1,"go to work in last night's outfit"],[1,"ghost someone, then say \"been busy\""],[1,"date two people with the same name"],[2,"have the wildest search history"],[2,"kiss someone and never learn their name"],[2,"get caught in the act"],[2,"hook up with a colleague"],[2,"send a risky photo to the family group"],[2,"be a freak behind closed doors"]]};
+const DUEL=[[0,"Best evil laugh"],[0,"Staring contest. First to blink or laugh loses"],[0,"Rock, paper, scissors. Best of three"],[0,"Thumb war"],[0,"Longest single note, without a breath"],[0,"Best impression of someone in this room"],[0,"Name countries in turn. First to stall loses"],[0,"Best victory dance, ten seconds"],[1,"Worst pick-up line, said with full confidence"],[1,"Best fake breakup speech, 15 seconds"],[1,"Read out a food order as seductively as you can"],[1,"Best excuse for coming home at 5 a.m."],[1,"Say something nice to each other. First to laugh loses"],[1,"Best walk of shame across the room"],[2,"Most innocent sentence that sounds filthy"],[2,"Best bedroom eyes. The room decides"],[2,"Best fake moan, but about pizza"]];
+const ALL=[[0,"Last person to touch their nose"],[0,"Last person to stand up"],[0,"Last person to put a hand on the floor"],[0,"Everyone points at the worst driver. Most fingers loses"],[0,"Everyone holds their breath. First to breathe loses"],[0,"Go round naming fruits. First to stall loses"],[0,"Lowest phone battery loses"],[0,"Count to 20 as a group, one at a time. Whoever clashes, loses"],[1,"Go round naming words for drunk. First to stall loses"],[1,"Go round naming red flags. First to stall loses"],[1,"Whoever texted their ex most recently loses"],[1,"Everyone points at the biggest flirt. Most fingers loses"],[2,"Go round naming turn-ons. First to stall loses"]];
+const TRAP=[["You texted your ex",3],["You told your mum about this party",2],["You fell asleep in a taxi",4],["You tried to impress someone on a scooter",3],["You liked a photo from 2014",3],["You locked yourself out in a towel",4],["You said \"you too\" to the waiter",2],["You replied all",3]];
+const BOOST=[["Your crush viewed your story",3],["You skipped the queue at the club",4],["The bill came and somebody else paid",3],["You found money in old jeans",2],["Your ex got a bad haircut",3],["You got upgraded to business class",4]];
+const TY={dare:{n:"Dare",e:"🔥",c:"#ff7a4d",w:4},truth:{n:"Truth",e:"💬",c:"#ff9ed2",w:4},all:{n:"Everyone Plays",e:"🙌",c:"#ffcf3f",w:4},duel:{n:"Duel",e:"⚔️",c:"#b794ff",w:3},trap:{n:"Trap",e:"💀",c:"#8a8494",w:2},boost:{n:"Lucky Break",e:"🚀",c:"#5fd9a4",w:2},swap:{n:"Swap",e:"🔀",c:"#6fc3ff",w:2},chaos:{n:"Chaos",e:"🌪️",c:"#ff5d7d",w:2}};
+const FACE=["🦊","🐼","🐸","🦄","🐙","🐯","🐷","🐵","🦁","🐨","🐔","🐲","🐝","🐻","🐰"],HUE=["#ff8a3d","#dfe3ea","#79d65a","#f7a8ff","#ff6f91","#ffb52e","#ffb3c7","#c98f5a","#ffd45c","#a9b8c9","#ff5a4d","#3ecf8e","#ffe14d","#a8713f","#e6d6ff"];
+/* ---------- STATE ---------- */
+const MIN=7,MAX=15,KEY="game-night-v1",CUSTOM={q:"Question",dare:"Dare",truth:"Truth"};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},sv=read(KEY),old=read("pass-the-laptop-v2").cfg||{};
+let cfg=Object.assign({names:old.names||[],spice:1,sound:true,len:1,custom:[],used:[]},sv.cfg),g=sv.g||null,u={},view="hub",err="",run=0,busy=false,SP=1;
+const $=s=>document.querySelector(s),app=$("#app"),dlg=$("#dlg"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,g}))}catch(e){}};
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=id=>g.players.find(p=>p.id==id),on=()=>g.players.filter(p=>p.on),nm=id=>esc(P(id).name),fc=id=>`<span class="e">${P(id).f}</span>`;
+if(g&&g.game=="who"&&!g.laps)g=null;
+/* a wait that never resolves once the screen it belongs to is gone */
+const wait=ms=>{const r=run;return new Promise(ok=>setTimeout(()=>{if(r==run)ok()},ms*SP))};
+function draw(kind,src){const all=src.map((x,i)=>({id:kind+i,s:x[0],a:x.slice(1)})).filter(x=>x.s<=cfg.spice).concat(cfg.custom.filter(x=>x.t==kind).map(x=>({id:x.id,s:9,a:[x.x]})));
+  let pool=all.filter(x=>!cfg.used.includes(x.id));if(!pool.length){const ids=all.map(x=>x.id);cfg.used=cfg.used.filter(i=>!ids.includes(i));pool=all}
+  const x=pick(pool.flatMap(x=>Array(x.s==9?6:x.s?2:1).fill(x)));cfg.used.push(x.id);return x.a}
+const sub=(x,me)=>x.replace(/\{p\}/g,()=>pick(on().filter(p=>p.id!=me)).name);
+/* ---------- SOUND ---------- */
+let ac;function beep(f,d=.1,type="triangle",v=.14,at=0,to){if(!cfg.sound||!SP)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=="suspended")ac.resume();const o=ac.createOscillator(),q=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const yay=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.2,"triangle",.14,i*.09)),womp=()=>[300,280,260,200].forEach((f,i)=>beep(f,i==3?.6:.2,"sawtooth",.07,i*.2)),plop=()=>beep(300,.12,"sine",.25,0,900);
+const confetti=()=>Array.from({length:70},()=>`<i class="bit" style="left:${rnd(100)}vw;background:${pick(["#ffcf3f","#ff5d7d","#6fc3ff","#5fd9a4","#b794ff"])};animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()}s"></i>`).join("");
+/* ---------- SHARED UI ---------- */
+const b=(a,l,v="",c="")=>`<button data-a="${a}" data-v="${v}" class="${c}">${l}</button>`,go=(a,l,v)=>`<div class="row">${b(a,l,v,"main")}</div>`,how=x=>`<p class="how">${x}</p>`;
+const bar=(l,mid="")=>`<div class="bar"><span class="ttl">${l}</span>${mid}${b("menu","Menu","","small")}</div>`,stage=x=>`<main class="stage pop">${x}</main>`,av=p=>`<span class="av" style="--c:${p.c}" aria-hidden="true">${p.f}</span>`;
+function R(){save();document.body.className=view=="hub"?"":g.game;app.innerHTML=view=="hub"?hub():g.game=="who"?W[g.phase]():B();window.scrollTo(0,0);const f=$("[data-focus]");if(f)f.focus()}
+const COVER1=`<svg viewBox="0 0 650 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="f" x1="0" x2="1"><stop offset="0" stop-color="#4c1424"/><stop offset=".45" stop-color="#86293f"/><stop offset="1" stop-color="#4c1424"/></linearGradient><pattern id="cu" width="65" height="400" patternUnits="userSpaceOnUse"><rect width="65" height="400" fill="url(#f)"/></pattern><linearGradient id="be" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9b0" stop-opacity=".08"/></linearGradient><radialGradient id="v" cx=".6" cy=".4" r=".75"><stop offset=".3" stop-opacity="0"/><stop offset="1" stop-color="#17050a" stop-opacity=".85"/></radialGradient><filter id="s1" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-opacity=".5"/></filter></defs><rect width="650" height="400" fill="url(#cu)"/><path d="M395-10h40l150 420H245z" fill="url(#be)"/><rect width="650" height="400" fill="url(#v)"/><g transform="translate(22 -46)"><g filter="url(#s1)"><rect x="315" y="96" width="250" height="124" rx="18" fill="#fff5e5" transform="rotate(-5 440 158)"/></g><g transform="rotate(-5 440 158)" fill="#202536"><text x="440" y="168" text-anchor="middle" font-family="Segoe Print,Comic Sans MS,cursive" font-weight="700" font-size="33">Be honest…</text><text x="330" y="150" font-family="Georgia,serif" font-weight="900" font-size="64" fill="#f5c66a">“</text></g></g><g fill="#f5c66a"><rect width="650" height="5"/></g><g fill="#fff3cf">${Array.from({length:18},(_,i)=>`<circle cx="${18+i*37}" cy="14" r="4"/>`).join("")}</g></svg>`;
+const COVER2=`<svg viewBox="0 0 650 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="sea" cx=".55" cy=".4" r=".8"><stop offset="0" stop-color="#8fd9d2"/><stop offset="1" stop-color="#2b7f96"/></radialGradient><radialGradient id="gr" cx=".4" cy=".25" r=".8"><stop offset="0" stop-color="#a3cc84"/><stop offset="1" stop-color="#5c9460"/></radialGradient><filter id="s2" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity=".4"/></filter></defs><rect width="650" height="400" fill="url(#sea)"/><path d="M40 260C20 120 160 40 330 46S650 90 632 220 480 380 320 376 60 380 40 260z" fill="#c4efe6" opacity=".6"/><path d="M62 256C44 134 176 62 332 66S624 104 610 216 470 356 320 354 80 362 62 256z" fill="#f2d49a"/><path d="M88 250C76 146 196 84 334 86S596 120 584 212 462 332 320 330 100 340 88 250z" fill="url(#gr)"/><g fill="none" stroke-linecap="round"><path d="M130 262C230 300 250 170 350 180S470 260 545 172" stroke="#b9945c" stroke-width="42" transform="translate(0 6)"/><path d="M130 262C230 300 250 170 350 180S470 260 545 172" stroke="#eacb91" stroke-width="42"/></g>${[[130,262,"#e4603f"],[222,254,"#f5c66a"],[292,196,"#e4603f"],[372,184,"#3a3350"],[450,216,"#e4603f"],[545,172,"#f5c66a"]].map(([x,y,k])=>`<ellipse cx="${x}" cy="${y+5}" rx="24" ry="20" fill="#b7a37d"/><ellipse cx="${x}" cy="${y}" rx="24" ry="20" fill="#fff5e5"/><ellipse cx="${x}" cy="${y}" rx="13" ry="11" fill="${k}"/>`).join("")}<g fill="#477e56">${[[150,170],[178,150],[204,176],[430,130],[462,116],[490,140],[330,120],[300,132]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="21"/><circle cx="${x-5}" cy="${y-6}" r="12" fill="#6da56e"/>`).join("")}</g><g filter="url(#s2)"><path d="M352 184l10-44h20l10 44z" fill="#d8743a"/><circle cx="372" cy="124" r="25" fill="#ff9a55"/><path d="M527 168l10-40h18l10 40z" fill="#9b7ae0"/><circle cx="546" cy="112" r="23" fill="#c7b0ff"/><rect x="196" y="82" width="66" height="66" rx="15" fill="#fff" transform="rotate(-14 229 115)"/></g><g fill="#202536"><circle cx="213" cy="104" r="6"/><circle cx="229" cy="115" r="6"/><circle cx="245" cy="126" r="6"/></g><g font-family="Segoe UI Emoji,Apple Color Emoji" font-size="30" text-anchor="middle"><text x="372" y="134">🦊</text><text x="546" y="122">🦄</text></g></svg>`;
+function hub(){const n=cfg.names.length,need=MIN-n,cont=g&&!["wend","win"].includes(g.phase)?g.game:"",play=k=>`<div class="row">${need>0?`<button class="main" disabled>Add ${need} more to play</button>`:b("start","Play",k,"main")}${cont==k?b("resume","Carry on last game"):""}</div>`;
+  return `<main class="hub"><div class="top"><h1>Game Night</h1>${b("settings",`${["Mild","Cheeky","Spicy"][cfg.spice]}, ${["short","normal","long"][cfg.len]} game`,"","small")}</div>
+  <div class="crew">${cfg.names.map((x,i)=>`<span class="tag"><span class="av" style="--c:${HUE[i]}">${FACE[i]}</span>${esc(x)}<button data-a="del" data-v="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}${n<MAX?`<form data-f="name"><input type="text" id="nm" aria-label="Player names" placeholder="${n?"Add more names":"Who's playing? Type names, separated by commas"}" autocomplete="off"><button class="small">Add</button></form>`:""}${err?`<span class="err" role="alert">${esc(err)}</span>`:""}</div>
+  <div class="covers"><section class="cover c1">${COVER1}<h2>Velvet Confessions</h2><p>Get a question, answer it out loud, pass the laptop on.</p>${play("who")}</section><section class="cover c2">${COVER2}<h2>Dare Island</h2><p>Roll, move and face the dare. First to the crown wins.</p>${play("board")}</section></div></main>`}
+function start(k){run++;busy=false;const o=shuffle(FACE.map((_,i)=>i));g={game:k,players:cfg.names.map((name,i)=>({id:i+1,name,on:true,no:0,pos:0,f:FACE[i],c:HUE[i]}))};view="game";u={};k=="who"?startWho():startBoard()}
+
+/* ---------- VELVET CONFESSIONS ---------- */
+const TRICKY=[
+[0,"What is the biggest favour you've done that nobody thanked you for?"],
+[0,"Who here would you want on your side in a fight?"],
+[0,"Who in this room would you trust with your bank password?"],
+[0,"What is the most expensive mistake you've ever made?"],
+[0,"Which person here would be the worst flatmate, and why?"],
+[0,"What is one thing {p} is much better at than you?"],
+[0,"If this group had a villain, who would it be?"],
+[0,"What is the worst gift you've received from someone in this room?"],
+[0,"When did you last pretend to be ill?"],
+[0,"What is the most trouble you got into at school?"],
+[0,"Who here is most likely to forget your birthday?"],
+[0,"What did you want to be as a child, and what went wrong?"],
+[0,"Which family member do you avoid at weddings?"],
+[0,"What is the biggest promise you've broken?"],
+[0,"If you had to delete every app but three, which stay?"],
+[0,"What is something you're terrible at but keep doing?"],
+[0,"Who in this room has the worst taste in music?"],
+[0,"What do you say you love but secretly find boring?"],
+[0,"What is the longest you've gone without a shower?"],
+[0,"What would {p} be famous for?"],
+[0,"Which of your opinions would lose you the most friends?"],
+[0,"What is the worst thing you've done to a sibling or cousin?"],
+[0,"What did you steal as a kid, and did you get caught?"],
+[0,"If you could undo one decision, which one?"],
+[0,"Who here would crack first under police questioning?"],
+[0,"What is a hobby you lied about having?"],
+[0,"What is the rudest thing you've done by accident?"],
+[0,"If {p} wrote a book about you, what would the title be?"],
+[0,"What have you done just because everyone was watching?"],
+[0,"What is the last thing you bought and hid?"],
+[0,"Who do you call when you want to complain about someone in this group?"],
+[0,"What is the strangest thing you believed for far too long?"],
+[0,"If you had to give up your phone or your closest friend for a year, which goes?"],
+[0,"What is the worst haircut or outfit you truly thought looked good?"],
+[0,"Who here takes the longest to reply, and what do you think they're doing?"],
+[0,"What are you most afraid people will find out about you?"],
+[0,"Would you report {p} for a crime? What if there was a reward?"],
+[0,"What is one thing you'd never forgive a friend for?"],
+[0,"What do you do when someone sings happy birthday to you?"],
+[0,"Which celebrity do you think you'd actually be friends with?"],
+[0,"What is the most you've ever eaten in one sitting?"],
+[0,"What was the last message you typed and then deleted?"],
+[0,"Who in this room would you swap families with?"],
+[0,"What part of your personality is completely fake?"],
+[0,"What is the worst advice you've ever followed?"],
+[0,"If you won the lottery, who here would you not tell?"],
+[0,"What is the most ridiculous thing you've cried about?"],
+[0,"Who here do you think will move away first and never come back?"],
+[0,"What is your most embarrassing nickname, and how did you get it?"],
+[0,"What is one question you hope nobody asks you tonight?"],
+[0,"What do you do at home that you'd never do in front of guests?"],
+[0,"What is the biggest thing you've gotten away with?"],
+[0,"If you had to describe {p} to the police, what would you say?"],
+[0,"Who has seen you at your worst, and what happened?"],
+[0,"What job would you be fired from on the first day?"],
+[1,"What is the cheesiest thing you've done for love?"],
+[1,"Who here has the best taste in partners? Who has the worst?"],
+[1,"Have you ever been the other person without knowing it?"],
+[1,"What is the fastest you've ever fallen for someone?"],
+[1,"What is the longest you've stayed with someone you'd stopped liking?"],
+[1,"Have you ever stolen someone's date?"],
+[1,"What is your record for exes in one room?"],
+[1,"What is the smoothest line that has ever worked on you?"],
+[1,"Which person here would you set your ex up with, as revenge?"],
+[1,"Have you ever checked an ex's profile this month? This week? Today?"],
+[1,"What is the worst thing you've said during a breakup?"],
+[1,"Would you rather find out your partner lied about money or about an ex?"],
+[1,"Have you ever pretended to be single?"],
+[1,"What would make you walk out of a date in the first five minutes?"],
+[1,"Who was the one that got away?"],
+[1,"If {p} asked you out sober, what would you say?"],
+[1,"Have you ever dated someone just because you were bored?"],
+[1,"What is the most embarrassing thing a partner's parent has seen you do?"],
+[1,"Who here would make the most dramatic ex?"],
+[1,"What is the worst kiss you've ever had?"],
+[1,"Have you ever kissed someone to make another person jealous?"],
+[1,"What is your type, and how has that worked out for you?"],
+[1,"Would you date someone your friends all hated?"],
+[1,"Have you ever been dumped in a truly terrible way?"],
+[1,"What is the biggest age gap you'd accept? Be specific"],
+[1,"Who in this room do you think has the most secret admirers?"],
+[1,"What is the most romantic thing you've done that completely failed?"],
+[1,"Have you ever ended a relationship by text? Read us the message from memory"],
+[1,"Your ex is getting married and invites you. Do you go? What do you wear?"],
+[1,"Would you rather your partner had one night with a stranger or a year of texting an ex?"],
+[1,"What is the pettiest fight you've had with a partner?"],
+[1,"Who here would you never let your sibling date?"],
+[1,"Have you ever liked two friends at the same time?"],
+[1,"What is something you hide from every new partner until month three?"],
+[1,"Have you ever snooped, found something, and had to stay quiet?"],
+[1,"What is the drunkest text you've ever sent, and who got it?"],
+[1,"What did you learn about yourself from your worst ex?"],
+[1,"Have you ever said the wrong name to a partner?"],
+[1,"Which couple you know will not last? No names, just clues"],
+[1,"If your love life had a warning label, what would it say?"],
+[1,"What is the most money you've spent trying to impress someone?"],
+[1,"Would you forgive cheating if it happened just once?"],
+[1,"Have you ever kept something that belonged to an ex? What is it?"],
+[1,"Who here gives the most mixed signals?"],
+[1,"Marry for love and be broke, or marry for money and be bored?"],
+[1,"What have you done to avoid bumping into an ex?"],
+[1,"Has anyone in this room ever given you butterflies?"],
+[1,"What is the worst lie a date has told you?"],
+[1,"What would your partner, or your last one, change about you?"],
+[1,"Have you ever practised a kiss on something? On what?"],
+[1,"What is the longest crush you've had without saying a word?"],
+[1,"What is a deal-breaker you've ignored because they were hot?"],
+[1,"Who here would survive the longest on a dating show?"],
+[1,"Would you tell {p} if you thought their partner was wrong for them?"],
+[1,"What is the most awkward morning after you can talk about?"],
+[1,"Have you ever used someone to get over someone else?"],
+[1,"What do you do when you see your crush online but they haven't replied?"],
+[1,"What is the most scandalous thing you've done at a wedding?"],
+[1,"Have you ever been caught flirting by the wrong person?"],
+[1,"Who in this room would you call to help you hide an affair?"],
+[1,"What is the worst thing you've done at an office party?"],
+[1,"Would you rather date {p}'s twin or your ex's twin?"],
+[1,"What have you done on a night out that you'd deny under oath?"],
+[1,"What is the most desperate reason you've gone to a party?"],
+[1,"What is one thing you wish people knew before dating you?"],
+[1,"Have you ever lied to get someone's number?"],
+[1,"Describe your last crush without saying who it is"],
+[1,"Have you ever cancelled on friends for a date and lied about it?"],
+[1,"What is the worst pet name anyone has called you?"],
+[1,"Who here would you most like to see on a blind date, and with whom?"],
+[2,"What is the most adventurous thing you've done in bed?"],
+[2,"Who here do you think has the highest number?"],
+[2,"Have you ever done it somewhere you could have been arrested?"],
+[2,"What is the shortest it has ever lasted?"],
+[2,"What is something people think is hot that does nothing for you?"],
+[2,"Have you ever had a dream about someone in this room? What kind?"],
+[2,"What is the best compliment you've had in bed?"],
+[2,"Would you rather have amazing sex once a year or average sex every day?"],
+[2,"Have you ever hooked up with someone from work?"],
+[2,"What is the riskiest thing you've sent on your phone?"],
+[2,"Have you ever been interrupted at the worst possible moment?"],
+[2,"What outfit does it for you every time?"],
+[2,"What is your most reliable mood killer?"],
+[2,"Have you ever hooked up with a friend? Are you still friends?"],
+[2,"What is something you were too shy to ask for?"],
+[2,"What song is on your bedroom playlist?"],
+[2,"Have you ever had to sneak out of a window or back door?"],
+[2,"Have you ever regretted who, not what?"],
+[2,"What is a fantasy you'd admit to but never do?"],
+[2,"Morning, night, or whenever the flatmates are out?"],
+[2,"What is the most awkward noise that ever ruined the moment?"],
+[2,"Have you ever used food? How did it go?"],
+[2,"Dominant, submissive, or asleep by ten?"],
+[2,"What is the worst thing someone has said right after?"],
+[2,"Have you ever owned something you had to hide from your family?"],
+[2,"Would you ever have a threesome? What are your conditions?"],
+[2,"Have you ever hooked up with an ex after swearing you never would?"],
+[2,"What part of you do you think is the most attractive?"],
+[2,"What is the boldest move you've ever made on someone?"],
+[2,"Have you ever been caught by a parent, landlord or neighbour?"],
+[2,"What is the biggest myth about sex you believed growing up?"],
+[2,"If you had to be handcuffed to one person here for a night, who?"],
+[2,"What do you rate yourself out of 10? What would your ex say?"],
+[2,"Have you ever kissed two people in one night? More?"],
+[2,"What is the least romantic place you've made it work?"],
+[2,"Have you ever hooked up with someone whose name you didn't know?"],
+[2,"What is the strangest thing you've googled about sex?"],
+[2,"Loud, quiet, or depends on the walls?"],
+[2,"What is the longest dry spell you've had, and what ended it?"],
+[2,"What is one thing everyone should be better at in bed?"],
+[2,"Would you ever go to a nudist beach with this group?"],
+[2,"Which person here do you think has the wildest secrets?"],
+[2,"What is the worst excuse you've used to say not tonight?"],
+[2,"Have you ever laughed at the wrong moment? What happened?"],
+[2,"What is the quickest you've gone from hello to bed?"],
+[0,"You can save only one person in this room. Who, and why not {p}?"],[0,"Who in this room would you never lend money to?"],[0,"What is one thing {p} does that secretly annoys you?"],[0,"Who here is the worst liar? Give an example"],[0,"Swap lives with someone here for a month. Who do you pick?"],[0,"Who in this room will be the richest in ten years? Who will be the poorest?"],[0,"What was your honest first impression of {p}?"],[0,"What is something everyone here believes about you that isn't true?"],[0,"Would you rather lose your best friend or all your savings? No middle answer"],[0,"What is the biggest secret you've kept from your family?"],[0,"Who in this room gives the worst advice?"],[0,"If we read out your last ten searches, which one would you have to explain?"],[0,"Which friend here would you not take on a long trip?"],[0,"What have you blamed on someone else and never confessed?"],[0,"When did you last cry, and what was it about?"],[0,"What compliment do you get that you secretly disagree with?"],[0,"If {p} were your boss, how long would you last?"],[0,"What is a rule you break every week?"],
+[0,"Who in this room would you call first in an emergency? Who last?"],[0,"What do you pretend to like because everyone else does?"],[0,"What is one thing you'd change about {p}?"],[0,"Would you rather know what everyone here thinks of you, or never know?"],[0,"What is the meanest thing you've said about a friend?"],[0,"Who here do you think talks about you behind your back?"],[0,"You find a wallet full of cash and nobody saw you. What do you really do?"],[0,"What is something you're jealous of about {p}?"],[0,"Who in this room has changed the most, for better or worse?"],[0,"What is the most childish argument you've had this year?"],[0,"What have you lied about in a job interview?"],[0,"If you had to cut one person here out of the group chat, who goes?"],[0,"Which of your friends would survive prison? Which wouldn't last a day?"],[0,"What do you owe someone an apology for?"],[0,"What is the last thing you lied about?"],[0,"What habit of yours would shock people who only know you from work?"],[0,"Whose phone in this room would you most like to read?"],[0,"What is your most unpopular opinion? Defend it for 20 seconds"],[0,"What is something you've never told {p}, but probably should?"],[0,"If your parents saw everything you did last month, what would upset them most?"],
+[1,"Who in this room would you date if you had to choose?"],[1,"Kiss, marry, avoid: pick three people everyone here knows"],[1,"Your partner and your best friend are fighting. Your partner is wrong. Whose side do you take?"],[1,"Have you ever fancied a friend's partner?"],[1,"Would you go through your partner's phone if you knew you'd never get caught?"],[1,"Your best friend's partner flirts with you. Do you tell them?"],[1,"Have you ever said \"I love you\" without meaning it?"],[1,"Who here is the biggest flirt? Prove it"],[1,"What is the worst reason you've ever ghosted someone?"],[1,"Would you take your ex back for a very large amount of money? Name the amount"],[1,"Have you ever dated two people at the same time?"],[1,"Which of your exes would you still answer at 2 a.m.?"],[1,"What is the biggest lie on your dating profile, or the one you'd write?"],[1,"Rate {p}'s flirting skills out of 10 and explain the score"],[1,"Would you rather be cheated on or be the one who cheats?"],[1,"Who here would you trust least alone with your partner?"],[1,"What is the most jealous thing you've ever done?"],[1,"Have you ever liked someone in this room? You can say yes without a name"],[1,"What would you do if you saw {p}'s partner on a dating app?"],[1,"What is a red flag you know you have?"],[1,"Looks, money or humour. You can only have two. Which one goes?"],[1,"What have you done drunk that you still haven't told this group?"],
+[2,"What is the longest you've gone without, and how did it end?"],[2,"Have you ever faked it? How often, and were you convincing?"],[2,"What is the biggest turn-off someone has done in the moment?"],[2,"Have you ever hooked up with someone you regretted by morning?"],[2,"Great sex with no love, or great love with no sex?"],[2,"What is your number? Or let the group guess and say higher or lower"],[2,"Who do you think here is the wildest in bed? Explain your reasoning"],[2,"Have you ever sent a photo you wish you could unsend?"],[2,"Friends with benefits: a good idea or a lie people tell themselves?"],[2,"What is the strangest place you've been in the mood?"],[2,"What is one thing a partner asked for that you said no to?"],[2,"Have you ever thought about someone else at the wrong moment?"]].concat(Q.map(x=>[x[0],x[1]]));
+function startWho(){g.order=shuffle(g.players.map(p=>p.id));g.t=0;g.lap=1;g.laps=[2,3,5][cfg.len];g.phase="turn";R()}
+const paper=(x,k="")=>`<div class="paper ask ${k}">${esc(x)}</div>`,now=()=>g.order[g.t];
+const W={
+turn:()=>bar(`Round ${g.lap} of ${g.laps}`)+stage(`<div class="eye">Pass the laptop to</div><div class="whois">${av(P(now()))}<h1>${nm(now())}</h1></div>${go("ask","Show my question")}`),
+ask:()=>bar(`${nm(now())} is answering`)+stage(`${paper(g.q,"flip")}${how("Read it out loud, then answer it honestly.")}<div class="row">${b("ans","Answered","","main")}${b("reQ","Different question")}${b("no","I refuse")}</div>`),
+pay:()=>bar(`${nm(now())} refused`)+stage(`<div class="stamp">Then do this!</div>${paper(g.q,"flip")}<div class="row">${b("skipT","Done, next player","","main")}</div>`),
+wend(){const r=on().sort((x,y)=>x.no-y.no),lo=r[0].no,top=r.filter(p=>p.no==lo),z=r[r.length-1];return bar("Game over")+stage(`<div class="eye">${lo?"Most honest tonight":"Answered everything"}</div><h1 class="big gold">${top.length>5?`${top.length} brave people`:top.map(p=>esc(p.name)).join(", ")}</h1>${z.no>lo?how(`Hiding the most: <b>${r.filter(p=>p.no==z.no).map(p=>esc(p.name)).join(", ")}</b>, who refused ${z.no} time${z.no>1?"s":""}.`):how("Nobody has anything left to hide.")}<div class="row">${b("start","Play again","who","main")}${b("home","Home")}</div>`)+confetti()}};
+function newAsk(){g.q=sub(draw("q",TRICKY)[0],now());g.phase="ask";beep(500,.1);beep(750,.15,"triangle",.14,.1);R()}
+function whoNext(){do{g.t++;if(g.t>=g.order.length){g.t=0;g.lap++;if(g.lap>g.laps){g.phase="wend";yay();return R()}}}while(!P(now()).on);g.phase="turn";R()}
+
+/* ---------- DARE ISLAND ---------- */
+const cv=$("#cv"),c=cv.getContext("2d"),back=document.createElement("canvas");let CW=0,CH=0,pts=[],rad=28,tok={};
+const KIND={dare:0,truth:0,all:0,duel:0,boost:1,swap:1,trap:2,chaos:2},KC=[["#e4603f","#fff"],["#f5c66a","#202536"],["#3a3350","#fff"]];
+function startBoard(){const n=g.players.length;g.n=(n<10?28:n<13?23:19)+[-6,0,9][cfg.len];g.order=shuffle(g.players.map(p=>p.id));g.t=0;g.phase="roll";
+  const bag=[];while(bag.length<g.n-1)bag.push(...shuffle(Object.entries(TY).flatMap(([k,v])=>Array(v.w).fill(k))));bag.length=g.n-1;
+  for(let i=1;i<bag.length;i++)if(bag[i]==bag[i-1]){const j=bag.findIndex((x,j)=>x!=bag[i]&&x!=bag[i-1]&&bag[j-1]!=bag[i]&&bag[j+1]!=bag[i]&&x!=bag[i+1]&&j!=i);if(j>=0)[bag[i],bag[j]]=[bag[j],bag[i]]}
+  g.tiles=["start",...bag,"end"];tok={};layout();R()}
+/* everything that never moves is painted once */
+function layout(){const d=Math.min(devicePixelRatio||1,2);CW=innerWidth;CH=innerHeight;[cv,back].forEach(x=>{x.width=CW*d;x.height=CH*d;x.getContext("2d").setTransform(d,0,0,d,0,0)});if(!g||g.game!="board")return;
+  const N=g.n+1,rows=N>30?4:3,k=Math.ceil(N/rows),mx=Math.max(80,CW*.1),y0=146,y1=CH-172,dy=(y1-y0)/(rows-1),dx=(CW-2*mx)/(k-1);rad=Math.min(31,dx*.34,dy*.27);
+  pts=g.tiles.map((_,i)=>{const r=Math.floor(i/k),q=i%k,col=r%2?k-1-q:q;return{x:mx+col*dx,y:y1-r*dy+Math.sin(col*1.05+r*2.2)*Math.min(22,dy*.17)}});
+  const x=back.getContext("2d"),way=[];pts.forEach((p,i)=>{const a=pts[i-1];if(a&&Math.floor(i/k)!=Math.floor((i-1)/k)){const s=p.x>CW/2?1:-1;way.push({x:(a.x+p.x)/2+s*Math.min(58,mx*.5),y:(a.y+p.y)/2})}way.push(p)});
+  let s=x.createLinearGradient(0,0,CW*.4,CH);s.addColorStop(0,"#5fbfc4");s.addColorStop(1,"#26758c");x.fillStyle=s;x.fillRect(0,0,CW,CH);
+  const isle=(e,col)=>{x.beginPath();for(let a=0;a<=90;a++){const h=a/90*Math.PI*2,w=Math.sin(h*5)*7+Math.sin(h*3+1)*7+Math.sin(h*11)*2,cs=Math.cos(h),sn=Math.sin(h),X=CW/2+Math.sign(cs)*Math.pow(Math.abs(cs),.34)*(CW/2-40+e+w),Y=(CH+44)/2+Math.sign(sn)*Math.pow(Math.abs(sn),.34)*((CH-44)/2-38+e+w);a?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath();x.fillStyle=col;x.fill()};
+  isle(30,"#ffffff1c");isle(17,"#ffffff38");x.save();x.translate(0,9);isle(0,"#0f4a5a80");x.restore();isle(0,"#f2d49a");isle(-9,"#ecca8a");
+  s=x.createRadialGradient(CW*.35,CH*.2,40,CW*.5,CH*.5,CW*.62);s.addColorStop(0,"#a5cd85");s.addColorStop(.6,"#7db06d");s.addColorStop(1,"#5f9762");isle(-26,s);
+  const seed=(i,m)=>((Math.sin(i*127.1+m*311.7)*43758.5453)%1+1)%1;x.fillStyle="#ffffff12";for(let i=0;i<12;i++){x.beginPath();x.ellipse(CW*(.14+seed(i,1)*.72),CH*(.26+seed(i,2)*.52),70+seed(i,3)*90,22+seed(i,4)*22,0,0,7);x.fill()}
+  const near=way.flatMap((p,i)=>i?[.25,.5,.75,1].map(t=>({x:way[i-1].x+(p.x-way[i-1].x)*t,y:way[i-1].y+(p.y-way[i-1].y)*t})):[p]),trees=[];
+  for(let i=0;i<420&&trees.length<46;i++){const X=78+seed(i,5)*(CW-156),Y=104+seed(i,6)*(CH-196);if(near.every(p=>Math.hypot(p.x-X,(p.y-Y)*1.1)>rad+31)&&trees.every(q=>Math.hypot(q.x-X,q.y-Y)>24))trees.push({x:X,y:Y,r:14+seed(i,7)*8})}
+  const road=(w,col,o)=>{x.beginPath();x.moveTo(way[0].x,way[0].y+o);for(let i=0;i<way.length-1;i++){const a=way[Math.max(0,i-1)],p=way[i],q=way[i+1],z=way[Math.min(way.length-1,i+2)];x.bezierCurveTo(p.x+(q.x-a.x)/6,p.y+(q.y-a.y)/6+o,q.x-(z.x-p.x)/6,q.y-(z.y-p.y)/6+o,q.x,q.y+o)}x.lineCap=x.lineJoin="round";x.lineWidth=w;x.strokeStyle=col;x.stroke()};
+  road(rad*1.9,"#3c6b4433",10);road(rad*1.65,"#b9945c",5);road(rad*1.65,"#eacb91",0);road(rad*1.2,"#f3d9a6",-1);
+  trees.sort((a,z)=>a.y-z.y).forEach(q=>{x.fillStyle="#2c553a4d";x.beginPath();x.ellipse(q.x+7,q.y+q.r*.8,q.r*1.15,q.r*.5,0,0,7);x.fill();const f=x.createRadialGradient(q.x-q.r*.4,q.y-q.r*.5,1,q.x,q.y,q.r*1.15);f.addColorStop(0,"#7fb877");f.addColorStop(1,"#417a52");x.fillStyle=f;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill()});
+  pts.forEach((p,i)=>{const e=i==0||i==g.n,r=rad*(e?1.25:1),k=KC[KIND[g.tiles[i]]];x.fillStyle="#6b522b59";x.beginPath();x.ellipse(p.x+4,p.y+10,r*1.02,r*.84,0,0,7);x.fill();x.fillStyle="#c2ad86";x.beginPath();x.ellipse(p.x,p.y+6,r,r*.84,0,0,7);x.fill();const f=x.createLinearGradient(0,p.y-r,0,p.y+r);f.addColorStop(0,"#fffdf6");f.addColorStop(1,"#f6e6c8");x.fillStyle=i==g.n?"#f5c66a":f;x.beginPath();x.ellipse(p.x,p.y,r,r*.84,0,0,7);x.fill();
+    x.textAlign="center";x.textBaseline="middle";if(k){x.fillStyle=k[0];x.beginPath();x.ellipse(p.x,p.y,r*.62,r*.52,0,0,7);x.fill();x.fillStyle=k[1];x.font=`900 ${r*.72}px "Segoe UI Black","Arial Black",Arial`;x.fillText(["?","★","!"][KIND[g.tiles[i]]],p.x,p.y+1)}else if(!i){x.fillStyle="#202536";x.font='700 15px "Segoe UI",Arial';x.fillText("Start",p.x,p.y)}})}
+addEventListener("resize",layout);
+function seat(p){const l=on().filter(q=>q.pos==p.pos),i=l.indexOf(p),n=l.length,a=pts[Math.min(p.pos,g.n)];if(n==1)return a;const cols=n>6?5:n>4?3:2,rows=Math.ceil(n/cols),r=Math.floor(i/cols),w=Math.min(cols,n-r*cols);return{x:Math.max(26,a.x+(i%cols-(w-1)/2)*32),y:a.y+(r-(rows-1)/2)*26}}
+function paint(now){requestAnimationFrame(paint);if(view=="hub"||!g||g.game!="board"||!pts.length)return;const t=now/1000,ink="#202536",me=g.phase!="win"?g.order[g.t]:null;c.drawImage(back,0,0,CW,CH);
+  c.strokeStyle="#ffffff4d";c.lineWidth=3;c.lineCap="round";for(let i=0;i<9;i++){const x=(i*173+t*9)%(CW+60)-30,y=i%2?CH-9:12+(i%3)*8;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+12,y-6,x+24,y);c.stroke()}
+  c.textAlign="center";c.textBaseline="middle";const e=pts[g.n],glow=c.createRadialGradient(e.x,e.y,4,e.x,e.y,rad*2.6);glow.addColorStop(0,`rgba(255,226,140,${.55+Math.sin(t*2.5)*.15})`);glow.addColorStop(1,"rgba(255,226,140,0)");c.fillStyle=glow;c.fillRect(e.x-90,e.y-90,180,180);c.fillStyle=ink;c.font=`${rad*1.5}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"`;c.fillText("👑",e.x,e.y-6+Math.sin(t*2.5)*3);
+  if(me&&P(me).pos){const p=pts[P(me).pos];c.strokeStyle="#ffd97f";c.lineWidth=5;c.beginPath();c.ellipse(p.x,p.y,rad+4+Math.sin(t*4)*2,rad*.84+4+Math.sin(t*4)*2,0,0,7);c.stroke()}
+  on().map(p=>{const s=seat(p),k=tok[p.id]=tok[p.id]||{x:s.x,y:s.y,h:0};k.x+=(s.x-k.x)*.24;k.y+=(s.y-k.y)*.24;k.h=Math.max(0,k.h-.075);return[p,k]}).sort((a,z)=>(a[0].id==me)-(z[0].id==me)||a[1].y-z[1].y).forEach(([p,k])=>{const cu=p.id==me,s=cu?23:15.5,b0=k.y+5,y=b0-s*1.75-Math.sin(k.h*Math.PI)*36;
+    c.fillStyle="#0000004d";c.beginPath();c.ellipse(k.x+3,b0+2,s*.95,s*.36,0,0,7);c.fill();const lift=b0-Math.sin(k.h*Math.PI)*36;c.fillStyle=p.c;c.beginPath();c.moveTo(k.x-s*.85,lift);c.quadraticCurveTo(k.x-s*.3,lift-s*.5,k.x-s*.4,y);c.lineTo(k.x+s*.4,y);c.quadraticCurveTo(k.x+s*.3,lift-s*.5,k.x+s*.85,lift);c.quadraticCurveTo(k.x,lift+s*.42,k.x-s*.85,lift);c.fill();c.fillStyle="#00000026";c.fill();
+    const f=c.createRadialGradient(k.x-s*.35,y-s*.45,1,k.x,y,s*1.1);f.addColorStop(0,"#fff");f.addColorStop(.45,p.c);f.addColorStop(1,p.c);c.fillStyle=f;c.beginPath();c.arc(k.x,y,s,0,7);c.fill();c.fillStyle=ink;c.font=`${s*1.2}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"`;c.fillText(p.f,k.x,y+1.5);
+    if(cu){c.font='700 17px "Segoe UI",sans-serif';const w=c.measureText(p.name).width+22,x=Math.max(w/2+6,Math.min(CW-w/2-6,k.x));c.fillStyle="#f5c66a";c.beginPath();c.roundRect(x-w/2,y-s-33,w,27,13);c.fill();c.fillStyle=ink;c.fillText(p.name,x,y-s-19)}})}
+requestAnimationFrame(paint);
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},pips=n=>Array.from({length:9},(_,i)=>`<i class="${PIP[n].includes(i)?"on":""}"></i>`).join("");
+const placed=()=>on().sort((x,y)=>y.pos-x.pos);
+function B(){const r=placed();if(g.phase=="win"){r.sort((x,y)=>(y.id==g.win)-(x.id==g.win));const l=r[r.length-1];return bar("Dare Island")+`<div class="over"><div class="card pop"><div style="font-size:84px;line-height:1">${av(P(g.win))}</div><h1>${esc(P(g.win).name)} takes the crown!</h1>${how(`2nd ${esc(r[1].name)}, 3rd ${esc(r[2].name)}`)}${how(`${esc(l.name)} came last, so one final dare: <b>${esc(g.last)}</b>`)}<div class="row">${b("start","Play again","board","main")}${b("home","Home")}</div></div></div>`+confetti()}
+  const id=g.order[g.t],p=P(id),i=r.indexOf(p),chip=(q,j)=>`<span class="r ${q.id==id?"me":""}">${av(q)}${j+1}. ${esc(q.name)}</span>`,moved=r[0].pos>0;
+  return bar("Dare Island",`<div class="rail">${moved?r.slice(0,3).map(chip).join("")+(i>2?chip(p,i):""):""}</div>`)+`<div class="dock">${av(p)}<div style="min-width:150px"><div class="d">${esc(p.name)}</div><div class="sub" aria-live="polite">${p.pos?`${g.n-p.pos} to the crown`:moved?"Time to set off":"Goes first"}</div></div><div class="die" id="die" aria-hidden="true">${pips(g.d||6)}</div>${b("roll","Roll","","main")}</div><div id="ov"></div>`}
+async function step(id,d,quick){const p=P(id),dir=Math.sign(d);for(let i=0;i<Math.abs(d);i++){const n=p.pos+dir;if(n<0||n>g.n)break;p.pos=n;if(tok[id])tok[id].h=1;beep(dir>0?420+i*45:360-i*35,.07);await wait(quick?130:230);if(p.pos==g.n)break}save()}
+async function toast(x,ms=1300){const o=$("#ov");o.innerHTML=`<div class="toast">${x}</div>`;await wait(ms);o.innerHTML=""}
+async function roll(){if(busy||g.phase!="roll")return;busy=true;run++;const id=g.order[g.t],p=P(id);u={id};const r=$("[data-a=roll]");if(r)r.disabled=true;
+  const die=$("#die");for(let i=0;i<11;i++){g.d=1+rnd(6);die.innerHTML=pips(g.d);die.style.transform=`rotate(${(Math.random()-.5)*50}deg) scale(1.12)`;beep(200+rnd(200),.04,"square",.05);await wait(55+i*9)}die.style.transform="";plop();await wait(300);
+  await step(id,g.d);if(p.pos>=g.n)return win(id);
+  const hit=p.pos>0?on().filter(q=>q.id!=id&&q.pos==p.pos):[];if(hit.length){womp();await toast(`${esc(p.name)} bumps ${hit.map(q=>esc(q.name)).join(", ")} back 2!`);await Promise.all(hit.map(q=>step(q.id,-2,1)))}
+  await wait(250);event(g.tiles[p.pos],id)}
+function win(id){g.win=id;g.phase="win";const l=placed().pop();g.last=sub(draw("dare",DECK.dare)[0],l.id);busy=false;yay();R()}
+function card(k,html){const q=KC[KIND[k]];$("#ov").innerHTML=`<div class="over"><div class="card pop"><div class="kind" style="--k:${q[0]};--kt:${q[1]}">${TY[k].n}</div>${html}</div></div>`}
+const ppl=(a,l)=>`<div class="pick">${l.map(p=>b(a,`${av(p)}${esc(p.name)}`,p.id)).join("")}</div>`,others=id=>on().filter(p=>p.id!=id);
+function event(k,id){const p=P(id),N=esc(p.name);u.k=k;beep(600,.1);beep(800,.15,"triangle",.14,.1);
+  if(k=="dare")card(k,`<h1>${esc(sub(draw("dare",DECK.dare)[0],id))}</h1><div class="row">${b("out",`${N} did it, forward 2`,"2","main")}${b("out","Chickened out, back 3","-3")}</div>`);
+  if(k=="truth")card(k,`<h1>${esc(draw("truth",DECK.spill)[0])}</h1><div class="row">${b("out",`${N} answered, forward 2`,"2","main")}${b("out","Won't say, back 3","-3")}</div>`);
+  if(k=="duel")card(k,`<h1>${N}, pick your victim</h1>${ppl("rival",others(id))}`);
+  if(k=="swap")card(k,`<h1>${N}, swap places with anyone</h1>${ppl("swap",others(id).filter(q=>q.pos!=p.pos))}<div class="row">${b("out","Stay where I am","0")}</div>`);
+  if(k=="all"){const lk=Math.random()<.5;card(k,`<h1>${esc(lk?"Point at who's most likely to "+draw("likely",DECK.likely)[0]:draw("all",ALL)[0])}</h1>${how((lk?"Most fingers":"The loser")+" goes back 3. Tap their name.")}${ppl("back3",on())}<div class="row">${b("out","Nobody lost","0","small")}</div>`)}
+  if(k=="trap"){const t=pick(TRAP);womp();card(k,`<h1>${t[0]}.</h1>${how(`Go back ${t[1]}.`)}${go("out","Fine",-t[1])}`)}
+  if(k=="boost"){const t=pick(BOOST);yay();card(k,`<h1>${t[0]}.</h1>${how(`Go forward ${t[1]}.`)}${go("out","Yes!",t[1])}`)}
+  if(k=="chaos"){const r=placed(),a=r[0],z=r[r.length-1];u.ch=pick(a.pos-z.pos>2?["flip","rocket","quake","storm"]:["rocket","storm"]);const n=u.ch=="flip"?[`${a.name} and ${z.name} swap places`,"First becomes last. Unlucky."]:u.ch=="rocket"?[`${z.name} gets a rocket`,"Last place flies forward 6."]:u.ch=="quake"?["Earthquake!","The top three each fall back 3."]:["Storm!","Everyone is blown somewhere between 2 back and 2 forward."];card(k,`<h1>${esc(n[0])}</h1>${how(n[1])}${go("chaos","Do it")}`)}}
+async function settle(moves){run++;$("#ov").innerHTML="";await wait(200);await Promise.all(moves.filter(m=>m[1]).map(m=>step(m[0],m[1],1)));await wait(350);const w=on().find(p=>p.pos>=g.n);if(w)return win(w.id);nextTurn()}
+function nextTurn(){do g.t=(g.t+1)%g.order.length;while(!P(g.order[g.t]).on);busy=false;u={};R()}
+const swapPos=(x,y)=>{const t=x.pos;x.pos=y.pos;y.pos=t;[x,y].forEach(p=>tok[p.id]&&(tok[p.id].h=1));beep(300,.3,"sine",.2,0,900)};
+
+/* ---------- PLAYERS, CARDS, INPUT ---------- */
+function people(){const inG=view!="hub",ed=inG&&!busy&&["turn","roll"].includes(g.phase);dlg.innerHTML=`<div class="row"><h2>Menu</h2>${b("close","Close","","small")}</div><div class="row" style="justify-content:flex-start;margin-top:14px">${b("sound",cfg.sound?"Sound on":"Sound off")}${b("full","Full screen")}${b("home","Leave to home")}</div>${g.game=="board"?`<h3>What the stones mean</h3><div class="key"><span><i style="background:#e4603f"></i>Challenge</span><span><i style="background:#f5c66a"></i>Lucky</span><span><i style="background:#3a3350"></i>Danger</span></div>`:""}
+  ${ed?`<h3>Players</h3><div class="two">${on().map(p=>`<div class="pl">${av(p)}<b>${esc(p.name)}</b><button data-a="leave" data-v="${p.id}" ${on().length<=4?"disabled":""}>Remove</button></div>`).join("")}</div>${on().length<MAX?`<form data-f="late" class="row" style="margin-top:12px"><input type="text" id="late" maxlength="14" style="flex:1" aria-label="New player's name" placeholder="Someone just arrived?" autocomplete="off"><button>Add</button></form>`:""}`:""}<div class="err" role="alert">${esc(err)}</div>`;if(!dlg.open)dlg.showModal()}
+const segs=(a,l,v)=>`<div class="seg">${l.map((s,i)=>`<button data-a="${a}" data-v="${i}" aria-pressed="${v==i}">${s}</button>`).join("")}</div>`;
+function settings(){dlg.innerHTML=`<div class="row"><h2>Settings</h2>${b("close","Done","","small")}</div><h3>How bold are the questions?</h3>${segs("spice",["Mild","Cheeky","Spicy"],cfg.spice)}<h3>How long is a game?</h3>${segs("len",["Short","Normal","Long"],cfg.len)}<h3>More</h3><div class="row" style="justify-content:flex-start">${b("own",`Add your own cards${cfg.custom.length?` (${cfg.custom.length})`:""}`)}${b("sound",cfg.sound?"Sound on":"Sound off")}${b("full","Full screen")}</div><p style="margin-top:18px;font-size:17px">Other games: <a href="fishbowl.html">Fishbowl</a>, <a href="mini-games.html">Mini-games</a></p>`;if(!dlg.open)dlg.showModal()}
+function own(){dlg.innerHTML=`<div class="row"><h2>Your own cards</h2>${b("close","Done","","small")}</div><p style="margin:8px 0 14px;font-size:17px">Inside jokes land best. Questions go in Velvet Confessions, dares and truths go on Dare Island.</p><form data-f="card" class="row"><select id="ct" aria-label="Type">${Object.entries(CUSTOM).map(([k,l])=>`<option value="${k}" ${u.ct==k?"selected":""}>${l}</option>`).join("")}</select><input type="text" id="cx" maxlength="110" style="flex:1" aria-label="Card text" autocomplete="off"><button>Add</button></form>${cfg.custom.map(x=>`<div class="cc"><b>${CUSTOM[x.t]}</b><span>${esc(x.x)}</span><button class="small" data-a="delc" data-v="${x.id}" aria-label="Delete">✕</button></div>`).join("")}`;if(!dlg.open)dlg.showModal()}
+const A={
+del(v){cfg.names.splice(v,1);err="";R()},spice(v){cfg.spice=+v;R();settings()},len(v){cfg.len=+v;R();settings()},own,delc(v){cfg.custom=cfg.custom.filter(x=>x.id!=v);save();own()},close(){dlg.close();if(view=="hub")R()},
+start(v){if(g&&view=="game")cfg.names=on().map(p=>p.name);start(v)},resume(){run++;busy=false;view="game";u={};if(g.game=="board"){if(g.phase!="win")g.phase="roll";tok={};layout()}R()},
+home(){if(dlg.open)dlg.close();run++;busy=false;view="hub";err="";u={};R()},
+sound(v,x){cfg.sound=!cfg.sound;x.textContent=cfg.sound?"Sound on":"Sound off";save()},full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})},
+menu(){err="";people()},settings,leave(v,x){if(!x.dataset.ok){x.dataset.ok=1;x.textContent="Sure?";return}P(+v).on=false;if(g.order[g.t]==v)g.game=="board"?nextTurn():whoNext();else R();if(g.phase=="wend")return dlg.close();people()},
+ask:newAsk,reQ:newAsk,ans(){plop();whoNext()},no(){P(now()).no++;g.q=sub(draw("dare",DECK.dare)[0],now());g.phase="pay";womp();R()},skipT(){whoNext()},
+roll,out(v){settle([[u.id,+v]])},back3(v){settle([[+v,-3]])},
+rival(v){u.r=+v;const x=P(u.id),y=P(u.r);card("duel",`<div class="row" style="font-weight:700;font-size:22px">${av(x)} ${esc(x.name)} vs ${esc(y.name)} ${av(y)}</div><h1>${esc(draw("duel",DUEL)[0])}</h1>${how("Winner goes forward 3, loser goes back 2.")}<div class="row">${b("dwin",esc(x.name)+" wins",x.id,"main")}${b("dwin",esc(y.name)+" wins",y.id,"main")}</div>`)},
+dwin(v){settle([[+v,3],[+v==u.id?u.r:u.id,-2]])},swap(v){swapPos(P(u.id),P(+v));settle([])},
+chaos(){const r=placed();if(u.ch=="flip"){swapPos(r[0],r[r.length-1]);settle([])}else settle(u.ch=="rocket"?[[r[r.length-1].id,6]]:u.ch=="quake"?r.slice(0,3).map(p=>[p.id,-3]):r.map(p=>[p.id,Math.min(rnd(5)-2,g.n-1-p.pos)]))}};
+document.addEventListener("click",e=>{const x=e.target.closest("[data-a]");if(x&&!x.disabled)A[x.dataset.a](x.dataset.v,x)});
+document.addEventListener("keydown",e=>{if(view=="hub"||!g||dlg.open)return;if(g.game=="board"&&g.phase=="roll"&&e.code=="Space"){e.preventDefault();if(!e.repeat&&!busy)roll()}});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.dataset.f;err="";
+  if(f=="name"){for(const n of $("#nm").value.split(/[,;\n]/).map(s=>s.trim().slice(0,14)).filter(Boolean)){if(cfg.names.length>=MAX){err=`${MAX} players is the maximum.`;break}if(cfg.names.some(x=>x.toLowerCase()==n.toLowerCase())){err=`${n} is already in. Add an initial?`;continue}cfg.names.push(n);plop()}R();$("#nm")&&$("#nm").focus()}
+  if(f=="card"){const x=$("#cx").value.trim(),t=$("#ct").value;if(x)cfg.custom.push({id:"c"+Date.now(),t,x});u.ct=t;save();own();$("#cx").focus()}
+  if(f=="late"){const n=$("#late").value.trim();if(!n)return;if(on().some(p=>p.name.toLowerCase()==n.toLowerCase()))err=`${n} is already in.`;else{let p=g.players.find(p=>p.name.toLowerCase()==n.toLowerCase());if(p)p.on=true;else{const i=FACE.findIndex(f=>!on().some(q=>q.f==f));p={id:Math.max(...g.players.map(q=>q.id))+1,name:n,on:true,no:0,pos:0,f:FACE[i],c:HUE[i]};if(g.game=="board")p.pos=placed().pop().pos;g.order.push(p.id);g.players.push(p)}R()}people()}});
+layout();R();
+</script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pass the Laptop</title>
+<style>
+:root{--ink:#17130f;--paper:#fbf4e4;--bg:#2436c7;--fg:#fff;
+--display:"Bahnschrift","Avenir Next Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif;--body:"Segoe UI",system-ui,Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:20px/1.4 var(--body);overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid currentColor;background:transparent;border-radius:12px;padding:10px 18px;font-weight:600;touch-action:manipulation}
+button:hover:not(:disabled){background:rgba(0,0,0,.14)}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:4px solid currentColor;outline-offset:3px}
+button.main{background:var(--ink);color:#fff;border-color:var(--ink);font-size:clamp(20px,2vw,28px);padding:.6em 1.3em}
+button.main:hover:not(:disabled){background:#40372e}
+.dark button.main{background:#ffc21a;color:var(--ink);border-color:#ffc21a}
+.dark button.main:hover:not(:disabled){background:#ffd86e}
+button.small{font-size:16px;padding:5px 12px}
+#app{min-height:100%;display:flex;flex-direction:column}
+.bar{display:flex;gap:10px;align-items:center;padding:12px 26px;flex-wrap:wrap}
+.bar span{flex:1;font-weight:600}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(12px,3vh,32px);padding:6px clamp(20px,5vw,90px) 28px}
+h1,h2,.huge,.t{font-family:var(--display);font-stretch:condensed;font-weight:700;line-height:1;text-wrap:balance;overflow-wrap:anywhere}
+.t{font-size:clamp(24px,3vw,42px)}
+.big{font-size:clamp(34px,min(6vw,11vh),96px);max-width:16em}
+.huge{font-size:clamp(70px,min(15vw,32vh),260px)}
+.y{color:#ffc21a}
+.how{font-size:clamp(19px,2vw,28px);max-width:34em}
+.row,.chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.chips{max-width:1100px}
+.chips button{font-size:clamp(18px,1.7vw,24px);background:rgba(255,255,255,.35)}
+.chips button:hover{background:rgba(255,255,255,.75)}
+.dark .chips button{background:rgba(255,255,255,.14)}
+.dark .chips button:hover{background:rgba(255,255,255,.3)}
+.pop{animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+/* bomb */
+.bomb{width:min(34vh,300px);animation:shake .5s infinite}
+@keyframes shake{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.05)}}
+/* smash */
+@media(max-height:760px){.stage{gap:12px;padding-bottom:16px}}
+.tug{width:min(1000px,90vw);height:clamp(70px,17vh,150px);border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:#74bcff;display:flex}
+.tug i{background:#ff5a86;border-right:6px solid var(--ink);width:50%}
+.sides{display:flex;justify-content:space-between;gap:20px;width:min(1000px,90vw)}
+.sides button{flex:1;padding:16px;font-family:var(--display);font-size:clamp(26px,3.4vw,48px);line-height:1.1}
+.sides button:first-child{background:#ff5a86}.sides button:last-child{background:#74bcff}
+.sides button{color:var(--ink);border-color:var(--ink);user-select:none}
+.sides kbd{display:block;font:600 19px var(--body)}
+/* wheel */
+.wheelwrap{position:relative;width:min(58vh,86vw,640px);aspect-ratio:1}
+.wheelwrap canvas{width:100%;height:100%;border-radius:50%;transition:transform 4.2s cubic-bezier(.12,.7,.1,1)}
+.wheelwrap:after{content:"";position:absolute;top:-22px;left:50%;margin-left:-20px;border:20px solid transparent;border-top:38px solid #fff;filter:drop-shadow(0 2px 2px #0008)}
+.res{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+.res div{font-size:26px;font-weight:600}
+.tally{columns:3;column-gap:44px;text-align:left;width:min(900px,90vw)}
+.tally div{display:flex;gap:10px;break-inside:avoid;border-bottom:1px solid #fff5;padding:3px 0}.tally b{margin-left:auto}
+/* team game */
+.sidesT{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(820px,90vw)}.sidesT>div{color:var(--ink);border-radius:18px;padding:18px;font-size:clamp(18px,3vh,26px);font-weight:600;line-height:1.3}.sidesT h2{font-size:clamp(28px,5vh,46px);margin-bottom:8px}.num{font:700 clamp(60px,16vh,130px)/1 var(--display)}
+.word{font-size:clamp(44px,min(9vw,20vh),170px);max-width:12em}
+#wclk{font-size:clamp(40px,11vh,90px);font-variant-numeric:tabular-nums}
+.time{height:16px;background:#0002}.time i{display:block;height:100%;width:100%;background:var(--ink)}
+.pic{width:min(520px,80vw);max-height:22vh}
+/* setup */
+.setup{flex:1;display:grid;grid-template-columns:1fr 1fr}
+.cover{padding:40px clamp(24px,4vw,64px);display:flex;flex-direction:column;justify-content:center;gap:24px}
+.cover h1{font-size:clamp(60px,9vw,150px);line-height:.86}
+.cover p{font-size:clamp(20px,2vw,28px);max-width:22em}
+.form{background:var(--paper);color:var(--ink);padding:30px clamp(24px,4vw,60px);display:flex;flex-direction:column;gap:22px;justify-content:center}
+.form .row,.form .chips{justify-content:flex-start}
+.form h2,summary{font-family:var(--display);font-size:27px;font-weight:700;margin-bottom:8px}
+summary{cursor:pointer}
+input[type=text],select{border:2px solid var(--ink);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);min-width:0}
+input[type=text]{flex:1;min-width:170px}
+.tag{display:inline-flex;align-items:center;background:#ffc21a;border-radius:9px;padding:4px 4px 4px 12px;font-weight:600;font-size:18px}
+.tag button,.cc button{border:0;padding:2px 9px;background:none!important;font-size:16px}
+button[aria-pressed=true]{background:var(--ink)!important;color:#fff;border-color:var(--ink)}
+.err{color:#a80000;font-weight:600;font-size:16px}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer}.check input{width:22px;height:22px}
+.cc{display:flex;gap:10px;border-bottom:1px solid #d9cdb4;padding:5px 0;font-size:17px}.cc span{flex:1}
+dialog{margin:auto;border:0;border-radius:18px;padding:26px 30px;width:min(620px,94vw);max-height:90vh;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#0a0806b0}
+dialog h2{font-size:32px;flex:1;text-align:left}
+.pl{display:flex;gap:12px;align-items:center;border-bottom:1px solid #d9cdb4;padding:6px 0}.pl b{flex:1}
+.boom{animation:boom .6s}
+@keyframes boom{0%{background:#fff}20%{transform:translate(-14px,10px)}40%{transform:translate(14px,-10px)}60%{transform:translate(-8px,-6px)}}
+@media(max-width:820px){.setup{grid-template-columns:1fr}.tally{columns:2}}
+@media(prefers-reduced-motion:reduce){.pop,.bomb,.boom{animation:none}.wheelwrap canvas{transition-duration:.6s}}
+</style>
+</head>
+<body>
+<div id="app"></div><dialog id="dlg"></dialog>
+<script>
+/* CONTENT: each entry is [spice, text]. 0 mild, 1 cheeky, 2 spicy. {p} becomes a random other player. */
+const DECK={
+bomb:[[0,"Pizza toppings"],[0,"Things in a handbag"],[0,"Animals with four legs"],[0,"Things you'd save from a fire"],[0,"Movies everyone has seen"],[0,"Things that smell terrible"],[0,"Reasons to call in sick"],[0,"Things that are always sticky"],[0,"Things your parents always say"],[0,"Things you do in the shower"],[0,"Countries you can't point to on a map"],
+[1,"Red flags on a first date"],[1,"Excuses for not texting back"],[1,"Things you'd hate to hear in an elevator"],[1,"Words for being drunk"],[1,"Celebrities you'd leave your partner for"],[1,"Terrible places for a first date"],[1,"Things exes always say"],[1,"Lies people put on dating profiles"],[1,"Things you'd hide before your parents visit"],[1,"Cringey pet names for a partner"],[1,"Reasons to get kicked out of a club"],[1,"Things you regret the next morning"],
+[2,"Slang words for sex"],[2,"Things you shouldn't say in bed"],[2,"Places people hook up"],[2,"Turn-offs"],[2,"Things in a bedside drawer"],[2,"Noises you hear through thin walls"]],
+likely:[[0,"get lost with the map open"],[0,"join a cult for the snacks"],[0,"cry at an advert"],[0,"say \"on my way\" from bed"],[0,"die first in a horror movie"],[0,"laugh at a funeral"],[0,"get scammed by a fake prince"],[0,"become famous for something stupid"],[0,"fall asleep at this party"],
+[1,"text their ex tonight"],[1,"have a secret dating profile"],[1,"flirt their way out of a fine"],[1,"forget their date's name"],[1,"like a crush's photo from 2014"],[1,"get banned from a bar"],[1,"wake up with a mystery tattoo"],[1,"marry someone after three weeks"],[1,"fancy a friend's sibling"],[1,"screenshot a chat and send it to the same person"],[1,"go to work in last night's outfit"],[1,"ghost someone, then say \"been busy\""],[1,"date two people with the same name"],
+[2,"have the wildest search history"],[2,"kiss someone and never learn their name"],[2,"get caught in the act"],[2,"hook up with a colleague"],[2,"send a risky photo to the family group"],[2,"be a freak behind closed doors"]],
+spill:[[0,"What is the dumbest way you've been injured?"],[0,"Who here would you call from jail?"],[0,"What is the biggest lie you've told your parents?"],[0,"What song are you ashamed to love?"],[0,"What is the most childish thing you still do?"],[0,"Who here would you least trust with a secret?"],[0,"What is the worst gift you pretended to love?"],
+[1,"What is your biggest ick?"],[1,"What was your worst date ever?"],[1,"Who was your most embarrassing crush?"],[1,"What is the pettiest reason you dumped someone?"],[1,"Have you ever stalked an ex's new partner online?"],[1,"Who here has the best love life, do you think?"],[1,"What is the most desperate text you've ever sent?"],[1,"What is your go-to move when you like someone?"],[1,"Who here would you date if you had to pick?"],[1,"What is the worst thing you've done drunk?"],[1,"What was your first kiss like? Rate it out of 10"],[1,"What would your ex say is your worst habit?"],[1,"Have you ever faked an emergency to leave a date?"],[1,"What is your most toxic trait in a relationship?"],
+[2,"What is your weirdest turn-on?"],[2,"Where is the riskiest place you've hooked up?"],[2,"Have you ever been walked in on?"],[2,"What is one thing you'd still like to try?"],[2,"Have you ever faked it? How good was the acting?"],[2,"What is the boldest message you've ever sent?"]],
+dare:[[0,"Do your best evil laugh until someone joins in"],[0,"Sing the chorus of a song the group picks"],[0,"Do an impression of {p} until someone guesses who"],[0,"Do a dramatic slow-motion run across the room"],[0,"Sell {p} their own shoes in 20 seconds"],[0,"Dance with no music for 20 seconds"],[0,"Give a victory speech for finding your keys"],
+[1,"Use your worst pick-up line on {p}"],[1,"Read your last sent message in a sultry voice"],[1,"Propose to the nearest bottle"],[1,"Show the 7th photo in your camera roll"],[1,"Do a runway walk like you own the place"],[1,"Leave {p} a fake breakup speech"],[1,"Order food as seductively as you can"],[1,"Let the group choose your next story caption"],[1,"Do a sexy dance with a chair"],[1,"Call a friend and tell them you're getting married"],[1,"Describe {p} as a dating profile"],[1,"Act out your morning-after face"],[1,"Twerk or do push-ups. Ten seconds"],
+[2,"Read out your most recent flirty message, no names"],[2,"Act out your best fake moan, about food"],[2,"Describe your last meal like an erotic novel"],[2,"Tell {p} what you'd wear to seduce a stranger"],[2,"Do your best bedroom eyes at three people"]],
+split:[[0,"Never use a phone again","Never eat dessert again"],[0,"Fight one horse-sized duck","Fight 100 duck-sized horses"],[0,"Always be 1 hour late","Always be 3 hours early"],[0,"Lose all your photos","Lose all your contacts"],[0,"Know how you die","Know when you die"],[0,"Be rich and hated","Be broke and loved"],
+[1,"Text your ex \"I miss you\"","Text your boss \"I love you\""],[1,"Let your parents read your chats","Let your boss read your chats"],[1,"Date a bad kisser","Date a bad texter"],[1,"Go on holiday with your ex","Go on holiday with your boss"],[1,"Partner with terrible breath","Partner with a terrible laugh"],[1,"Be cheated on and never know","Be cheated on and find out"],[1,"Marry your last date","Stay single for ten years"],[1,"Everyone hears your thoughts for a day","Everyone sees your search history"],
+[2,"No sex for a year","No phone for a year"],[2,"Get walked in on by your parents","Walk in on your parents"],[2,"Great sex, no conversation","Great conversation, no sex"],[2,"Lights always on","Lights always off"]],
+wheel:[[0,"Accent","Talk in an accent the group picks, for two rounds"],[0,"Waiter","Fetch drinks or snacks for anyone who asks, for two rounds"],[0,"Statue","Freeze in a ridiculous pose for one full round"],[0,"Sing it","Sing everything you say for one round"],[0,"Seat swap","Swap seats with {p}"],[0,"Hype man","Clap and cheer for everything {p} does, for two rounds"],[0,"Nickname","The group gives you a nickname. It sticks all night"],[0,"Whisper","You may only whisper for two rounds"],[0,"Dance break","Dance for 15 seconds. Someone else picks the song"],[0,"Animal","Answer only in animal noises for one round"],
+[1,"Serenade","Sing a love song to {p}, with eye contact"],[1,"Truth","The group asks you one question. Answer it honestly"],[1,"Phone roulette","Read out the last text you sent"],[1,"Crush","Name your embarrassing celebrity crush and defend it"],[1,"Roast","{p} gets 15 seconds to roast you"],[1,"Sweet talk","Give {p} three over-the-top compliments"],[1,"Selfie","Take your ugliest selfie. The group keeps the best one"],[1,"Confess","Confess something nobody in this room knows"],[1,"Servant","Call {p} \"your majesty\" for the rest of the night"],[1,"Runway","Strut across the room while everyone rates you"],[1,"Pick-up","Try to chat up a piece of furniture"],[1,"Ex files","Describe your worst ex in three words"],
+[2,"Hot take","Say your most controversial opinion about sex"],[2,"Body count","Say your number, or let the group guess it"],[2,"Rate me","Rate your own kissing out of 10 and explain"],[2,"Fantasy","Name one famous person and the place"]]};
+const SIPS=[["Sip","Take two sips"],["All sip","Everyone takes a sip"],["You choose","Pick someone to take two sips"]];
+const G={
+bomb:{n:"Bomb",c:"#ff6a4d",w:3},likely:{n:"Most Likely To",c:"#ffb81c",w:2},spill:{n:"Spill It",c:"#ff93ba",w:2},dare:{n:"Dare Roulette",c:"#b8e044",w:2},
+split:{n:"Split the Room",c:"#c9a1ff",w:1},stop:{n:"Stop the Clock",c:"#f3dfb6",w:1},smash:{n:"Key Smash",c:"#52caa6",w:1},draw:{n:"Quick Draw",c:"#f3dfb6",w:1}};
+const CUSTOM={word:"Word to guess",bomb:"Bomb category",likely:"Most likely to…",spill:"Question",dare:"Dare",wheel:"Wheel punishment"};
+const MIN=7,MAX=15,FLOOR=3,KEY="pass-the-laptop-v2";
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const sv=read(KEY),old=read("pass-the-laptop-v1").cfg||{};
+let cfg=Object.assign({names:old.names||[],spice:1,drink:false,sound:true,laps:3,desi:true,custom:[],used:[]},sv.cfg),g=sv.g||null,u={},view="setup",err="";
+if(g){if(g.mode=="team")g.phase={words:"up",tsum:"up",wheel:"rend"}[g.phase]||g.phase;else if(g.phase!="end")g.phase="hand"}
+const $=s=>document.querySelector(s),app=$("#app"),dlg=$("#dlg");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cfg,g}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=id=>g.players.find(p=>p.id==id),nm=id=>esc(P(id).name),on=()=>g.players.filter(p=>p.on);
+/* timers die on every screen change */
+let clocks=[];const later=(f,ms)=>clocks.push(setTimeout(f,ms)),clear=()=>{clocks.forEach(clearTimeout);clocks=[]};
+
+/* SOUND */
+let ac;const ctx=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=="suspended")ac.resume();return ac};
+function beep(f,d=.1,type="triangle",v=.14,at=0){if(!cfg.sound)return;try{const a=ctx(),o=a.createOscillator(),q=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.value=f;q.gain.setValueAtTime(v,t);q.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(q).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function boom(){if(!cfg.sound)return;try{const a=ctx(),b=a.createBuffer(1,a.sampleRate*1.4,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=a.createBufferSource(),f=a.createBiquadFilter(),q=a.createGain();f.type="lowpass";f.frequency.value=700;q.gain.value=.9;s.buffer=b;s.connect(f).connect(q).connect(a.destination);s.start()}catch(e){}}
+const yay=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.18,"triangle",.14,i*.09)),womp=()=>[300,280,260,200].forEach((f,i)=>beep(f,i==3?.6:.2,"sawtooth",.08,i*.2));
+
+/* FLOW */
+function newGame(){g={players:cfg.names.map((name,i)=>({id:i+1,name,on:true,spins:0,plays:0})),laps:cfg.laps,lap:1,queue:[],bag:[],round:0,cur:null,lastT:"",phase:"hand"};g.queue=shuffle(g.players.map(p=>p.id));view="game";next()}
+function next(){u={};if(!g.queue.length){if(g.lap>=g.laps){g.phase="end";yay();return R()}g.lap++;g.queue=shuffle(on().map(p=>p.id));if(g.queue[0]==g.cur)g.queue.push(g.queue.shift())}
+  g.cur=g.queue.shift();g.round++;g.phase="hand";R()}
+const left=()=>g.round+g.queue.length+on().length*(g.laps-g.lap);
+function nextType(){if(!g.bag.length)g.bag=shuffle(Object.entries(G).flatMap(([k,v])=>Array(v.w).fill(k)));let i=g.bag.findIndex(t=>t!=g.lastT);if(i<0)i=0;return g.lastT=g.bag.splice(i,1)[0]}
+function card(t){
+  const all=DECK[t].map((c,i)=>({id:t+i,s:c[0],a:c.slice(1)})).filter(c=>c.s<=cfg.spice).concat(cfg.custom.filter(c=>c.t==t).map(c=>({id:c.id,s:9,a:[c.x]})));
+  let pool=all.filter(c=>!cfg.used.includes(c.id));if(!pool.length){const ids=all.map(c=>c.id);cfg.used=cfg.used.filter(i=>!ids.includes(i));pool=all}
+  const heavy=pool.flatMap(c=>Array(c.s==9?6:c.s==0?1:2).fill(c)),c=pick(heavy);cfg.used.push(c.id);return c.a}
+const sub=(x,me)=>x.replace(/\{p\}/g,()=>pick(on().filter(p=>p.id!=me)).name);
+/* people who have played least get called first */
+function call(n){const l=shuffle(on().filter(p=>p.id!=g.cur)).sort((a,b)=>a.plays-b.plays).slice(0,n);l.forEach(p=>p.plays++);return l.map(p=>p.id)}
+function play(t){t=t||nextType();P(g.cur).plays++;u={t,s:0};g.phase="play";
+  if(DECK[t])u.c=card(t);
+  if(t=="dare"){u.v=call(1)[0];u.c=[sub(u.c[0],u.v)]}
+  if(t=="smash"||t=="draw")u.d=[g.cur,...call(1)];
+  if(t=="stop"){u.d=[g.cur,...call(2)];u.r=[];u.goal=5+rnd(6)}
+  R()}
+function lose(id,why){P(id).spins++;u={loser:id,why:why||"",s:0};
+  const all=DECK.wheel.map(c=>({n:c[1],x:c[2],s:c[0]})).filter(c=>c.s<=cfg.spice),mine=cfg.custom.filter(c=>c.t=="wheel").map(c=>({n:c.x.length>13?c.x.slice(0,12)+"…":c.x,x:c.x}));
+  let seg=shuffle(mine).slice(0,3);if(cfg.drink)seg=seg.concat(SIPS.map(([n,x])=>({n,x})));
+  seg=shuffle(seg.concat(shuffle(all).slice(0,8-seg.length)));seg.splice(rnd(4),0,{n:"Lucky!",x:"You got away with it",k:"lucky"});seg.splice(5+rnd(4),0,{n:"Revenge",x:"Pick someone else to spin instead",k:"rev"});
+  u.seg=seg;g.phase="wheel";womp();R()}
+
+/* VIEWS */
+const b=(a,l,v="",c="")=>`<button data-a="${a}" data-v="${v}" class="${c}">${l}</button>`;
+const chips=(a,l)=>`<div class="chips">${l.map(p=>b(a,esc(p.name),p.id)).join("")}</div>`;
+const H=(x,c="big")=>`<h1 class="${c}">${esc(x)}</h1>`,how=x=>`<p class="how">${x}</p>`,go=(a,l,v)=>`<div class="row">${b(a,l,v,"main")}</div>`;
+function bg(c,fg="#17130f"){const r=document.body;r.style.setProperty("--bg",c);r.style.setProperty("--fg",fg);r.className=fg=="#fff"?"dark":""}
+const bar=(l,x="")=>`<div class="bar"><span>${l}</span>${x}${b("sound",cfg.sound?"Sound on":"Sound off","","small")}${b("full","Full screen","","small")}</div>`;
+const stage=x=>`<main class="stage pop">${x}</main>`;
+function R(){clear();save();app.innerHTML=view=="setup"?setup():({hand,play:playV,wheel,end,...V})[g.phase]();window.scrollTo(0,0);if(view=="game"&&g.phase=="wheel"&&u.s==0)paintWheel();}
+function setup(){bg("#2436c7","#fff");const n=cfg.names.length;
+  return `<main class="setup"><section class="cover"><h1>Pass the Laptop</h1><p>Two teams. Everyone sees the word except the guesser. The losers spin the wheel.</p>${g&&!["end","tend"].includes(g.phase)?`<div class="row" style="justify-content:flex-start">${b("resume","Carry on last game","","main")}</div>`:""}</section>
+  <section class="form"><div><h2>Who's playing? ${n||""}</h2><form class="row" data-f="name"><input type="text" id="nm" aria-label="Player name" placeholder="Names, separated by commas" autocomplete="off"><button>Add</button></form><div class="err" role="alert">${esc(err)}</div>
+  <div class="chips" style="margin-top:10px">${cfg.names.map((x,i)=>`<span class="tag">${esc(x)}<button data-a="del" data-v="${i}" aria-label="Remove ${esc(x)}">✕</button></span>`).join("")}</div></div>
+  <div class="row">${["Mild","Cheeky","Spicy"].map((s,i)=>`<button data-a="spice" data-v="${i}" aria-pressed="${cfg.spice==i}">${s}</button>`).join("")}</div>
+  <div class="row">${["Short","Normal","Long"].map((s,i)=>`<button data-a="laps" data-v="${[2,3,5][i]}" aria-pressed="${cfg.laps==[2,3,5][i]}">${s}</button>`).join("")}${n?`<span style="font-size:17px">${SIZE[cfg.laps]||36} words</span>`:""}</div>
+  <label class="check"><input type="checkbox" data-c="desi" ${cfg.desi?"checked":""}> Include Bollywood and desi words</label>
+  <label class="check"><input type="checkbox" data-c="drink" ${cfg.drink?"checked":""}> Put drinks on the wheel</label>
+  <details ${u.cc?"open":""}><summary>Add your own ${cfg.custom.length||""}</summary><form class="row" data-f="card"><select id="ct" aria-label="Type">${Object.entries(CUSTOM).map(([k,l])=>`<option value="${k}" ${u.ct==k?"selected":""}>${l}</option>`).join("")}</select><input type="text" id="cx" maxlength="110" aria-label="Text" autocomplete="off"><button>Add</button></form>${cfg.custom.map(c=>`<div class="cc"><b>${CUSTOM[c.t]}</b><span>${esc(c.x)}</span><button data-a="delc" data-v="${c.id}" aria-label="Delete">✕</button></div>`).join("")}</details>
+  <div>${n<MIN?`<button class="main" disabled>Add ${MIN-n} more to start</button>`:`<div class="row">${b("start","Start","","main")}${b("mini","Quick mini-games instead")}</div>`}</div></section></main>`}
+function hand(){bg("#2436c7","#fff");return bar(`Round ${g.round} of ${left()}`,b("people","Players","","small"))+stage(`<div class="t">Pass it to</div><h1 class="huge y">${nm(g.cur)}</h1>${go("play","Go")}`)}
+const BOMB=`<svg class="bomb" id="bomb" viewBox="0 0 200 200" aria-hidden="true"><path d="M128 52Q150 14 182 30" fill="none" stroke="#17130f" stroke-width="8" stroke-linecap="round"/><path d="m182 8 5 14 14-2-10 11 8 12-14-4-9 11-1-15-14-5 14-6z" fill="#ffd21a"/><rect x="104" y="44" width="38" height="26" rx="5" transform="rotate(32 123 57)" fill="#17130f"/><circle cx="92" cy="120" r="70" fill="#17130f"/><path d="M50 104a48 48 0 0 1 28-30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/></svg>`;
+function playV(){const t=u.t,me=g.cur;bg(G[t].c);let h="";
+  if(t=="bomb"){
+    if(u.s==0)h=H(u.c[0])+how("Say one, pass the laptop to your left. No repeats. Don't be holding it when it blows.")+go("fuse","Light the fuse");
+    if(u.s==1)h=H(u.c[0])+BOMB+how("Say one and pass it!");
+    if(u.s==2){bg("#17130f","#fff");h=`<h1 class="huge y">Boom!</h1>`+how("Who's holding the laptop?")+chips("lose",on())}}
+  if(t=="likely")h=H("Most likely to "+u.c[0])+how("3, 2, 1, everybody point! Tap whoever got the most fingers.")+chips("lose",on());
+  if(t=="spill")h=H(u.c[0])+how(`${nm(me)}, answer out loud or spin the wheel.`)+`<div class="row">${b("next","Answered","","main")}${b("lose","No way, I'll spin",me,"main")}</div>`;
+  if(t=="dare"){if(u.s==0)h=how("Someone has to do a dare. It's going to be")+`<h1 class="huge" id="slot">?</h1>`;
+    else h=`<div class="t">${nm(u.v)}, your dare</div>`+H(u.c[0])+`<div class="row">${b("next","Did it","","main")}${b("lose","Chickened out",u.v,"main")}</div>`}
+  if(t=="split"){
+    if(u.s==0)h=`<div class="t">${nm(me)}, which will most people pick?</div><div class="row">${b("bet",esc(u.c[0]),0,"main")}<b>or</b>${b("bet",esc(u.c[1]),1,"main")}</div>`+how("Read both out and lock in your guess. Then the room votes.");
+    else h=how("Everyone else: hands up for one. Which got more?")+`<div class="row">${b("voted",esc(u.c[0]),0,"main")}<b>or</b>${b("voted",esc(u.c[1]),1,"main")}</div>`+how(`${nm(me)} guessed “${esc(u.c[u.bet])}”`)+`<div class="row">${b("next","It's a tie","","small")}</div>`}
+  if(t=="stop"){const i=u.r.length;
+    if(u.s==2){const w=u.r.reduce((a,x,j)=>Math.abs(x-u.goal)>Math.abs(u.r[a]-u.goal)?j:a,0);h=how("Furthest from "+u.goal+" seconds")+`<h1 class="huge">${nm(u.d[w])}</h1><div class="res">${u.d.map((p,j)=>`<div>${nm(p)} ${u.r[j].toFixed(2)}</div>`).join("")}</div>`+go("lose","Spin the wheel",u.d[w])}
+    else h=`<div class="t">${nm(u.d[i])}, stop at exactly</div><h1 class="huge" id="clk">${u.goal}.00</h1>`+how(u.s?"Keep counting in your head…":"The clock disappears after 2 seconds. Furthest away loses.")+`<div class="row"><button class="main" data-p="tap">${u.s?"Stop":"Start"} (space bar)</button></div>`+(i?`<div class="res">${u.r.map((x,j)=>`<div>${nm(u.d[j])} ${x.toFixed(2)}</div>`).join("")}</div>`:how(`Up next: ${nm(u.d[1])}, ${nm(u.d[2])}`))}
+  if(t=="smash"||t=="draw"){const[x,y]=u.d,sides=`<div class="sides"><button data-p="A">${nm(x)}<kbd>A key</kbd></button><button data-p="L">${nm(y)}<kbd>L key</kbd></button></div>`;
+    if(u.s==0)h=H(`${P(x).name} vs ${P(y).name}`)+how(t=="smash"?"Hammer your key as fast as you can. Push the bar to the other side.":"Wait for the word NOW, then hit your key first. Too early and you lose.")+sides+go("ready","We're ready");
+    if(u.s==1)h=`<h1 class="huge" id="word">${t=="smash"?3:"Wait…"}</h1>`+(t=="smash"?`<div class="tug"><i id="tug"></i></div>`:"")+sides;
+    if(u.s==2)h=(u.early?how("Too early!"):"")+`<h1 class="huge">${nm(u.win)}</h1><div class="t">wins</div>`+go("lose",`${nm(u.lost)} spins the wheel`,u.lost)}
+  return bar(G[t].n,b("skip","Skip","","small"))+stage(h)}
+function wheel(){bg("#17130f","#fff");
+  if(u.s==0)return bar("The wheel")+stage(`<div class="t">${nm(u.loser)} has to spin</div><div class="wheelwrap"><canvas id="cv" width="900" height="900"></canvas></div>${go("spin","Spin")}`);
+  const r=u.hit;return bar("The wheel")+stage(`<div class="t y">${nm(u.loser)}: ${esc(r.n)}</div>`+H(r.x)+(r.k=="rev"?chips("lose",on().filter(p=>p.id!=u.loser)):`<div class="row">${b("next","Carry on","","main")}${r.k?"":b("again","Not that one, spin again")}</div>`))}
+function paintWheel(){const c=$("#cv"),x=c.getContext("2d"),n=u.seg.length,w=Math.PI*2/n,col=["#ff6a4d","#ffb81c","#52caa6","#74bcff","#ff93ba"];
+  x.translate(450,450);x.textAlign="right";x.textBaseline="middle";
+  u.seg.forEach((s,i)=>{x.save();x.rotate(-Math.PI/2+i*w-w/2);x.beginPath();x.moveTo(0,0);x.arc(0,0,446,0,w);x.closePath();x.fillStyle=s.k=="lucky"?"#fff":col[i%5];x.fill();x.lineWidth=6;x.strokeStyle="#17130f";x.stroke();x.rotate(w/2);x.fillStyle="#17130f";let z=48;do{x.font=`700 ${z}px Bahnschrift,"Arial Narrow",Arial,sans-serif`;z-=2}while(x.measureText(s.n).width>310);x.fillText(s.n,404,0);x.restore()});
+  x.beginPath();x.arc(0,0,60,0,7);x.fillStyle="#17130f";x.fill()}
+function end(){bg("#2436c7","#fff");const l=on().sort((a,b)=>a.spins-b.spins),lo=l[0].spins,hi=l[l.length-1].spins,w=l.filter(p=>p.spins==lo),z=l.filter(p=>p.spins==hi);
+  return bar("Game over")+stage(`<div class="t">Fewest spins, so tonight's legend${w.length>1?"s":""}</div><h1 class="${w.length>1?"big":"huge"} y">${w.map(p=>esc(p.name)).join(", ")}</h1>`+(hi>lo?how(`Biggest loser: <b>${z.map(p=>esc(p.name)).join(", ")}</b> with ${hi} spin${hi>1?"s":""}. Next round of drinks is on you.`):"")+`<div class="tally">${l.map(p=>`<div>${esc(p.name)}<b>${p.spins}</b></div>`).join("")}</div>`+go("replay","Play again"))}
+
+/* MINI-GAME ENGINES */
+function fuse(){u.s=1;R();const t0=Date.now(),len=u.fuse||(18+Math.random()*27)*1000;
+  (function tick(){const k=(Date.now()-t0)/len;if(k>=1){u.s=2;boom();R();app.classList.add("boom");later(()=>app.classList.remove("boom"),700);return}
+    beep(k>.7?1000:760,.05,"square",.07);const m=$("#bomb");if(m)m.style.animationDuration=(.7-.5*k)+"s";later(tick,Math.max(130,900-780*k*(.8+Math.random()*.4)))})()}
+function roulette(){const l=on(),n=u.quick?2:24;let i=0;(function f(){const s=$("#slot");if(i++<n){s.textContent=pick(l).name;beep(500+i*12,.04);later(f,50+i*i*.55)}else{s.textContent=P(u.v).name;yay();later(()=>{u.s=1;R()},u.quick?20:1300)}})()}
+function tapClock(){const i=u.r.length;if(u.s==0){u.s=1;u.t0=performance.now();beep(700);R();const f=()=>{const c=$("#clk");if(!c)return;const e=(performance.now()-u.t0)/1000;if(e<2){c.textContent=e.toFixed(2);later(f,40)}else c.textContent="?"};f()}
+  else if(u.s==1){const e=(performance.now()-u.t0)/1000;if(e<.6)return;u.r.push(e);beep(400);if(u.r.length==u.d.length){u.s=2;R()}else{u.s=0;R();u.lock=performance.now()+700}}}
+function ready(){u.s=1;u.live=false;R();
+  if(u.t=="smash"){u.pos=50;const w=$("#word");let n=3;beep(440);(function c(){later(()=>{if(--n){w.textContent=n;beep(440);c()}else{w.textContent="Smash!";beep(880,.3);u.live=true}},800)})()}
+  else{const decoys=shuffle(["Not yet","Nope","Noodles","Nearly","Know","New","Nah"]),k=1+rnd(4);let i=0;(function c(){later(()=>{const w=$("#word");if(i<k){w.textContent=decoys[i++];beep(300,.06);c()}else{w.textContent="NOW!";bg("#3ddc6b");beep(1100,.3,"square",.1);u.live=true}},900+Math.random()*1500)})()}}
+function key(k){const i=k=="A"?0:1;if(u.s!=1)return;
+  const fin=w=>{u.win=u.d[w];u.lost=u.d[1-w];u.s=2;yay();R()};
+  if(u.t=="draw"){if(!u.live)u.early=true;fin(u.live?i:1-i)}
+  else if(u.live){u.pos+=i?-2.5:2.5;$("#tug").style.width=u.pos+"%";if(u.pos>=100)fin(0);else if(u.pos<=0)fin(1)}}
+function spin(btn){btn.disabled=true;const n=u.seg.length,i=u.force??rnd(n),slow=!matchMedia("(prefers-reduced-motion:reduce)").matches,ms=slow?4300:700;$("#cv").style.transform=`rotate(${360*6-i*360/n+(Math.random()-.5)*(300/n)}deg)`;
+  for(let k=0,t=0;k<34&&t<ms-200&&slow;k++){later(()=>beep(900,.03,"square",.05),t);t+=45+k*k*.3}
+  later(()=>{u.hit=u.seg[i];u.s=1;u.hit.x=sub(u.hit.x,u.loser);if(g.mode=="team")u.hit.x=u.hit.x.replace("for two rounds","for the next two turns").replace(/for one (full )?round/,"for the next turn");u.hit.k=="lucky"?yay():beep(200,.4,"sawtooth",.1);R()},ms)}
+
+/* TEAM GAME: same words, three rounds. Everyone sees the word except the guesser. */
+const WORDS={
+0:["Sneezing with a full mouth","Giraffe on roller skates","Superman stuck in a lift","Titanic","Alarm clock","Hot potato","Toilet paper","Penguin","Zombie wedding","Gym selfie","Mosquito","Haunted house","Wi-Fi password","Baby shark","Broken umbrella","Harry Potter","Spider-Man","Traffic jam","Sleepwalking","Bad haircut","Karaoke","Mother-in-law","Dentist","Brain freeze","Airport security","Selfie stick","Lost luggage","Yoga teacher","Burnt toast","Stepping on Lego","Moonwalk","Parallel parking","Lottery winner","Food poisoning","Vampire","Tug of war","Autocorrect","Statue of Liberty","Snoring","Group photo"],
+1:["Walk of shame","Third wheel","Drunk text","First kiss","Hangover","Love bite","Strip poker","Awkward hug","Ex at a wedding","Tinder date","Pole dancer","Skinny dipping","Bad breath","Sugar daddy","Wedding night","Friend zone","Tequila shot","Flirting with the waiter","Bra hook","Peeing behind a tree","Blind date","Beer belly","Getting ghosted","Wardrobe malfunction","Lap dance","Bachelor party","Caught cheating","Body spray","Hot neighbour","Sexy nurse","Fake tan","Morning breath","Pick-up line","Nudist beach","Throwing up in a taxi","Couples massage","Mirror selfie","Dancing on the table","Secret crush","Waxing","Love triangle","Rebound","Netflix and chill","Passionate kiss with a pillow"],
+2:["Handcuffs","One-night stand","Friends with benefits","Walked in on","Striptease","Kamasutra","Thin walls","Fake orgasm","Condom","Whipped cream","Quickie","Naughty photo","Blindfold","Dirty talk","Morning wood","Mile high club","Threesome","Lingerie","Back of the car","Safe word"]};
+const DESI={0:["Shah Rukh Khan pose","Auto-rickshaw driver","Pani puri","Nosy neighbour aunty","Virat Kohli","Sholay","Naagin dance","Indian wedding buffet","Rajinikanth","Holi","Dandiya","Monsoon puddle","Chai","Bargaining at the market","Exam results day","Mumbai local train","Biryani","Kabaddi","Cricket on the street","Dabba","Flying slipper","Power cut","Ganpati dance","Bhangra","Salman Khan"],
+1:["Arranged marriage meeting","Bollywood rain song","Baraat dancer","Shaadi.com","Hiding beer from your parents","Honeymoon in Goa","Item song","Emraan Hashmi","Old Monk","\"Beta, when are you getting married?\"","Suhaag raat","OYO room","Desi daaru","Nagging uncle at a wedding","Kissing behind a flower"],2:["Family planning advert","Buying condoms from an uncle"]};
+const TEAM=[{n:"Pink",c:"#ff93ba"},{n:"Blue",c:"#74bcff"}];
+const RULE=[{n:"Say it",d:"Describe the word. Say anything except the word itself.",s:"Say anything except the word"},{n:"One word",d:"Same words again. Now each teammate may say just one word.",s:"One word per teammate"},{n:"Act it",d:"Same words, last time. No talking, no sounds. Everyone acts at once.",s:"Act it out, no sounds"}];
+const SIZE={2:24,3:36,5:50},TURN=45;
+const team=t=>on().filter(p=>p.team==t),other=t=>1-t;
+function makeDeck(n){
+  const own=shuffle(cfg.custom.filter(c=>c.t=="word").map(c=>c.x)).slice(0,n>>1),names=shuffle(g.players.map(p=>p.name)).slice(0,4);
+  const all=[0,1,2].slice(0,cfg.spice+1).flatMap(s=>WORDS[s].concat(cfg.desi?DESI[s]:[]).map(x=>({x,s}))),need=n-own.length-names.length;
+  let pool=all.filter(w=>!cfg.used.includes("w:"+w.x));if(pool.length<need){cfg.used=cfg.used.filter(i=>!i.startsWith("w:"));pool=all}
+  const heavy=w=>w.s==0?1:2.5,pickd=pool.map(w=>[Math.pow(Math.random(),1/heavy(w)),w.x]).sort((a,b)=>b[0]-a[0]).slice(0,need).map(a=>a[1]);
+  cfg.used.push(...pickd.map(x=>"w:"+x));return shuffle([...own,...names,...pickd])}
+function split(){shuffle(on()).forEach((p,i)=>p.team=i%2);g.q=[0,1].map(t=>shuffle(team(t).map(p=>p.id)))}
+function teamGame(){g={mode:"team",players:cfg.names.map((name,i)=>({id:i+1,name,on:true,spins:0,plays:0,hits:0})),queue:[],round:1,turn:rnd(2),score:[0,0],rs:[0,0],phase:"teams",cur:null};
+  g.deck=makeDeck(SIZE[cfg.laps]||36);g.pile=shuffle(g.deck);split();view="game";u={};R()}
+function up(){u={};const t=g.turn;g.q[t]=g.q[t].filter(i=>P(i).on&&P(i).team==t);if(!g.q[t].length)g.q[t]=shuffle(team(t).map(p=>p.id));g.cur=g.q[t].shift();g.phase="up";R()}
+const V={
+teams(){bg("#2436c7","#fff");return bar("Teams")+stage(`<h1 class="big">Pick your side</h1><div class="sidesT">${[0,1].map(t=>`<div style="background:${TEAM[t].c}"><h2>${TEAM[t].n}</h2>${team(t).map(p=>esc(p.name)).join("<br>")}</div>`).join("")}</div><div class="row">${b("toRound","Looks good","","main")}${b("shuf","Shuffle teams")}</div>`)},
+rintro(){bg("#ffb81c");const r=RULE[g.round-1];return bar(`Round ${g.round} of 3`)+stage(`<h1 class="${g.round==1?"big":"huge"}">${r.n}</h1>${how(r.d)}${g.round==1?PIC+how("The guesser turns their back to the screen. Teammates see the word and give clues. A rival works the keys."):""}${go("up","Let's go")}`)},
+up(){bg(TEAM[g.turn].c);return bar(score()+` · ${g.pile.length} words left`,b("people","Players","","small"))+stage(`<div class="t">${TEAM[g.turn].n} team, your guesser is</div><h1 class="huge">${nm(g.cur)}</h1>${how(`${nm(g.cur)}, turn your back to the screen. <b>${RULE[g.round-1].s}.</b>`)}${go("begin","Start the clock")}`)},
+words(){bg(TEAM[g.turn].c);return `<div class="time"><i id="tb"></i></div>`+bar(`${nm(g.cur)} is guessing · ${RULE[g.round-1].s}`)+stage(`<div class="huge" id="wclk">3</div><h1 class="word" id="word" aria-live="polite">Get ready</h1><div class="row">${b("got","Got it (space)","","main")}${b("pass","Skip (→)")}</div>`)},
+tsum(){bg(TEAM[g.turn].c);const n=u.got.filter(x=>!x.no).length;return bar(score())+stage(`<h1 class="huge">${n}</h1><div class="t">${n==1?"word":"words"} for ${nm(g.cur)}</div>${u.got.length?`<div class="chips">${u.got.map((x,i)=>`<button data-a="veto" data-v="${i}" ${x.no?'style="text-decoration:line-through;opacity:.6"':""}>${esc(x.x)}</button>`).join("")}</div>`+how("Cheated? Tap a word to take it back."):""}${go("turnOver",g.pile.length?`${TEAM[other(g.turn)].n} team's turn`:"All words done!")}`)},
+rend(){bg("#2436c7","#fff");const[a,z]=g.rs,L=a==z?null:a<z?0:1;if(L!=null&&!(g.victim&&P(g.victim).on&&P(g.victim).team==L)){const l=shuffle(team(L)).sort((x,y)=>x.spins-y.spins);g.victim=l[0].id}
+  return bar(`Round ${g.round} done`)+stage(board(g.rs)+(L==null?how("A tie, so nobody spins.")+go("wheelDone","Carry on"):how(`${TEAM[L].n} lost the round, so <b>${nm(g.victim)}</b> takes one for the team.`)+go("lose",`${nm(g.victim)} spins the wheel`,g.victim)))},
+tend(){bg("#2436c7","#fff");const[a,z]=g.score,W=a==z?null:a>z?0:1,m=on().sort((x,y)=>y.hits-x.hits)[0];
+  return bar("Game over")+stage(`<h1 class="big y">${W==null?"A tie!":TEAM[W].n+" wins"}</h1>${board(g.score)}${m.hits?how(`Best guesser: <b>${esc(m.name)}</b> with ${m.hits} words.`):""}${W==null?"":how(`${TEAM[other(W)].n} team serves ${TEAM[W].n} for the next ten minutes.`)}<div class="row">${b("rematch","Rematch, new words","","main")}${b("replay","Back to setup")}</div>`)}};
+const score=()=>`Pink ${g.score[0]} · Blue ${g.score[1]}`;
+const board=s=>`<div class="sidesT">${[0,1].map(t=>`<div style="background:${TEAM[t].c}"><h2>${TEAM[t].n}</h2><div class="num">${s[t]}</div></div>`).join("")}</div>`;
+const PIC=`<svg class="pic" viewBox="0 0 520 130" role="img" aria-label="The team faces the laptop screen. The guesser stands between them with their back to it."><g fill="none" stroke="#17130f" stroke-width="6" stroke-linejoin="round"><path d="M30 25h95v62H30zM14 101h127l-16-14H30z" fill="#fff"/></g><text x="77" y="64" text-anchor="middle" font-size="23" font-weight="700" fill="#17130f">WORD</text><g fill="#17130f"><circle cx="235" cy="38" r="19"/><path d="M203 108c0-60 64-60 64 0z"/></g><text x="235" y="127" text-anchor="middle" font-size="17" font-weight="600" fill="#17130f">Guesser</text><g fill="#d6336c"><circle cx="370" cy="38" r="19"/><path d="M338 108c0-60 64-60 64 0z"/><circle cx="430" cy="38" r="19"/><path d="M398 108c0-60 64-60 64 0z"/><circle cx="490" cy="38" r="19"/><path d="M458 108c0-60 64-60 64 0z"/></g><text x="430" y="127" text-anchor="middle" font-size="17" font-weight="600" fill="#17130f">Team, giving clues</text><path d="M255 34h12M351 34h-14" stroke="#fff" stroke-width="5"/></svg>`;
+function showWord(){const w=$("#word"),x=g.pile[0];w.textContent=x;w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}
+function begin(){u={got:[],live:false,last:0};g.phase="words";R();let n=3;beep(440);
+  (function c(){later(()=>{if(--n){$("#wclk").textContent=n;beep(440);return c()}
+    beep(880,.3);u.live=true;u.end=Date.now()+(u.ms||TURN*1000);const len=u.end-Date.now();showWord();let last=99;
+    (function f(){const l=u.end-Date.now(),s=Math.max(0,Math.ceil(l/1000));$("#wclk").textContent=s;$("#tb").style.width=Math.max(0,l/len*100)+"%";if(s<=5&&s<last&&s>0)beep(950,.06,"square",.08);last=s;if(l<=0)return stopTurn();later(f,100)})()},700)})()}
+function stopTurn(){u.live=false;g.pile=shuffle(g.pile);beep(140,.7,"sawtooth",.12);g.phase="tsum";R()}
+function got(){if(!u.live||Date.now()-u.last<300)return;u.last=Date.now();const x=g.pile.shift();u.got.push({x});g.score[g.turn]++;g.rs[g.turn]++;P(g.cur).hits++;beep(660,.08);beep(990,.12,"triangle",.14,.07);save();g.pile.length?showWord():stopTurn()}
+function passWord(){if(!u.live||Date.now()-u.last<300)return;u.last=Date.now();g.pile.push(g.pile.shift());beep(260,.1);showWord()}
+function veto(i){const w=u.got[i];w.no=!w.no;const d=w.no?-1:1;g.score[g.turn]+=d;g.rs[g.turn]+=d;P(g.cur).hits+=d;w.no?g.pile.push(w.x):g.pile=g.pile.filter(x=>x!=w.x);R()}
+function turnOver(){g.turn=other(g.turn);if(g.pile.length)up();else{g.phase="rend";g.victim=null;yay();R()}}
+function wheelDone(){u={};if(g.round>=3){g.phase="tend";yay();return R()}g.round++;g.rs=[0,0];g.pile=shuffle(g.deck);g.phase="rintro";R()}
+document.addEventListener("keydown",e=>{if(view!="game"||!g||g.phase!="words")return;if(e.code=="Space"||e.code=="ArrowRight"||e.code=="Enter"){e.preventDefault();if(!e.repeat)e.code=="ArrowRight"?passWord():got()}});
+
+/* PLAYERS */
+function people(){dlg.innerHTML=`<div class="row"><h2>Players</h2>${b("close","Close","","small")}</div>${on().map(p=>`<div class="pl"><b>${esc(p.name)}</b><span>${p.spins} spin${p.spins==1?"":"s"}</span><button class="small" data-a="leave" data-v="${p.id}" ${on().length<=FLOOR||g.mode=="team"&&team(p.team).length<=2?"disabled":""}>Left</button></div>`).join("")}${on().length<MAX?`<form class="row" data-f="late" style="margin:14px 0 4px"><input type="text" id="late" maxlength="16" aria-label="New player's name" placeholder="Someone just arrived?" autocomplete="off"><button>Add</button></form>`:""}<div class="err" role="alert">${esc(err)}</div><div class="row" style="margin-top:12px;justify-content:flex-start">${b("finish","End game now","","small")}${b("home","Back to setup","","small")}</div>`;if(!dlg.open)dlg.showModal()}
+const sure=(x,l)=>{if(x.dataset.ok)return true;x.dataset.ok=1;x.textContent=l;return false};
+const A={del(v){cfg.names.splice(v,1);err="";R()},spice(v){cfg.spice=+v;R()},laps(v){cfg.laps=+v;R()},delc(v){cfg.custom=cfg.custom.filter(c=>c.id!=v);u.cc=true;R()},
+start:teamGame,mini:newGame,toRound(){g.phase="rintro";R()},shuf(){split();R()},up,begin,got(v,x){x.blur();got()},pass(v,x){x.blur();passWord()},veto,turnOver,wheelDone,rematch(){cfg.names=on().map(p=>p.name);teamGame()},
+resume(){view="game";u={};R()},play(){play();if(u.t=="dare")roulette()},next(){g.mode=="team"?wheelDone():next()},skip(){play();if(u.t=="dare")roulette()},
+lose(v){lose(+v)},fuse,bet(v){u.bet=+v;u.s=1;R()},voted(v){+v==u.bet?(yay(),next()):lose(g.cur)},ready,
+spin(v,x){spin(x)},again(){const id=u.loser;P(id).spins--;lose(id)},replay(){cfg.names=on().map(p=>p.name);g=null;view="setup";u={};R()},
+sound(v,x){cfg.sound=!cfg.sound;x.textContent=cfg.sound?"Sound on":"Sound off";save()},full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})},
+people(){err="";people()},close(){dlg.close()},leave(v,x){if(!sure(x,"Sure?"))return;P(+v).on=false;g.queue=g.queue.filter(i=>i!=v);if(g.mode=="team"){g.cur==v?up():R()}else if(g.cur==v){g.round--;next()}else R();if(g.phase=="end")dlg.close();else people()},
+finish(v,x){if(!sure(x,"Sure? End it"))return;dlg.close();g.phase=g.mode=="team"?"tend":"end";yay();R()},home(){dlg.close();view="setup";err="";u={};R()}};
+document.addEventListener("click",e=>{const x=e.target.closest("[data-a]");if(x&&!x.disabled)A[x.dataset.a](x.dataset.v,x)});
+document.addEventListener("pointerdown",e=>{const x=e.target.closest("[data-p]");if(x)press(x.dataset.p)});
+function press(k){if(view!="game"||g.phase!="play")return;if(k=="tap"){if(u.t=="stop"&&u.s<2&&!(u.lock>performance.now()))tapClock()}else if(u.t=="smash"||u.t=="draw")key(k)}
+document.addEventListener("keydown",e=>{if(e.repeat||/INPUT|SELECT/.test(e.target.tagName)||view!="game"||g.phase!="play")return;if(e.code=="Space"&&u.t=="stop"&&u.s<2){e.preventDefault();press("tap")}if(e.code=="KeyA")press("A");if(e.code=="KeyL")press("L")});
+document.addEventListener("change",e=>{if(e.target.dataset.c){cfg[e.target.dataset.c]=e.target.checked;save()}});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.dataset.f;err="";
+  if(f=="name"){for(const n of $("#nm").value.split(/[,;\n]/).map(s=>s.trim().slice(0,16)).filter(Boolean)){if(cfg.names.length>=MAX){err=`${MAX} players is the maximum.`;break}if(cfg.names.some(x=>x.toLowerCase()==n.toLowerCase())){err=`${n} is already in. Add an initial?`;continue}cfg.names.push(n)}R();$("#nm").focus()}
+  if(f=="card"){const x=$("#cx").value.trim().replace(/^most likely to\s+/i,""),t=$("#ct").value;if(x)cfg.custom.push({id:"c"+Date.now(),t,x});u.cc=true;u.ct=t;R();$("#cx").focus()}
+  if(f=="late"){const n=$("#late").value.trim();if(!n)return;if(on().some(p=>p.name.toLowerCase()==n.toLowerCase()))err=`${n} is already in.`;else{let p=g.players.find(p=>p.name.toLowerCase()==n.toLowerCase());if(p)p.on=true;else{p={id:Math.max(...g.players.map(q=>q.id))+1,name:n,on:true,spins:0,plays:0,hits:0};g.players.push(p)}if(g.mode=="team"){p.team=-1;p.team=team(0).length<=team(1).length?0:1;g.q[p.team].push(p.id)}else g.queue.splice(rnd(g.queue.length+1),0,p.id);R()}people()}});
+R();
+</script>
+</body>
+</html>

@@ -149,8 +149,9 @@ const P=id=>g.players.find(p=>p.id==id),on=()=>g.players.filter(p=>p.on),nm=id=>
 if(g&&g.game=="who"&&!g.laps)g=null;
 /* a wait that never resolves once the screen it belongs to is gone */
 const wait=ms=>{const r=run;return new Promise(ok=>setTimeout(()=>{if(r==run)ok()},ms*SP))};
-function draw(kind,src){const all=src.map((x,i)=>({id:kind+i,s:x[0],a:x.slice(1)})).filter(x=>x.s<=cfg.spice).concat(cfg.custom.filter(x=>x.t==kind).map(x=>({id:x.id,s:9,a:[x.x]})));
+function draw(kind,src,...want){const all=src.map((x,i)=>({id:kind+i,s:x[0],a:x.slice(1)})).filter(x=>x.s<=cfg.spice).concat(cfg.custom.filter(x=>x.t==kind).map(x=>({id:x.id,s:9,a:[x.x]})));
   let pool=all.filter(x=>!cfg.used.includes(x.id));if(!pool.length){const ids=all.map(x=>x.id);cfg.used=cfg.used.filter(i=>!ids.includes(i));pool=all}
+  for(const w of want){const l=pool.filter(w);if(l.length){pool=l;break}}
   const x=pick(pool.flatMap(x=>Array(x.s==9?6:x.s?2:1).fill(x)));cfg.used.push(x.id);return x.a}
 const sub=(x,me)=>x.replace(/\{p\}/g,()=>pick(on().filter(p=>p.id!=me)).name);
 /* ---------- SOUND ---------- */
@@ -170,6 +171,97 @@ function hub(){const n=cfg.names.length,need=MIN-n,cont=g&&!["wend","win"].inclu
 function start(k){run++;busy=false;const o=shuffle(FACE.map((_,i)=>i));g={game:k,players:cfg.names.map((name,i)=>({id:i+1,name,on:true,no:0,pos:0,f:FACE[i],c:HUE[i]}))};view="game";u={};k=="who"?startWho():startBoard()}
 
 /* ---------- VELVET CONFESSIONS ---------- */
+const FUN=[
+"If {p} were a kitchen appliance, which one and why?",
+"Do your best impression of {p}. The room rates it",
+"What animal is {p}, and what gives it away?",
+"You and {p} have to rob a bank. Who does what, and how do you get caught?",
+"What would {p}'s wrestling name be?",
+"{p} opens a restaurant. What's on the menu, and would you survive it?",
+"How long would {p} last in a zombie apocalypse?",
+"What is {p} definitely doing at 3 a.m.?",
+"If {p} were a ghost, how would they haunt you?",
+"What would {p}'s autobiography be called?",
+"{p} gets one superpower, but it has to be useless. What is it?",
+"What would {p} get banned from a supermarket for?",
+"You're stuck in a lift with {p} for six hours. What happens by hour three?",
+"If {p} were a cartoon villain, what would the evil plan be?",
+"What would {p} say to a judge to get out of a parking fine?",
+"What three things are always in {p}'s bag or pockets?",
+"If {p} were a weather forecast, what would it be?",
+"Describe {p} using only three emojis. Act them out",
+"What job would {p} be hilariously bad at?",
+"{p} wakes up as the boss of your company. What's the first rule?",
+"What would {p} spend a million on by tomorrow night?",
+"If you swapped bodies with {p} for a day, what's the first thing you'd do?",
+"What would {p} do if a goose started chasing them?",
+"Sell {p} to the room like a second-hand car",
+"What is {p}'s theme song when they walk into a room?",
+"What would {p} be the world champion of?",
+"If {p} had a warning sticker, what would it say?",
+"Which conspiracy theory would {p} believe first?",
+"You're {p}'s lawyer. They ate the whole cake. Defend them",
+"What does {p} look like when they're pretending to listen? Show us",
+"What would {p} order at a restaurant and then regret?",
+"If {p} were a dog, what breed and what bad habit?",
+"Who here would get lost in their own street?",
+"Who here would survive longest on a desert island, and who gets eaten first?",
+"Who in this room would accidentally join a cult?",
+"Who here would lose a fight with a pigeon?",
+"Cast this group in a heist film. Who is the getaway driver?",
+"Who here would win a hot dog eating contest?",
+"Who in this room would laugh at the worst moment at a funeral?",
+"Who here has the most chaotic fridge? What's in it?",
+"Who here would fall for a scam email first?",
+"If everyone here were stuck on a boat, who would be thrown off first?",
+"Who here would talk to a plant and expect an answer?",
+"Who in this room would be the worst spy?",
+"Give everyone here a job on a pirate ship",
+"Who here would clap when the plane lands?",
+"Who here would be first to cry at a cartoon?",
+"Which person here would get kicked out of a library?",
+"Who in this room could you beat in a race right now? Prove it",
+"Who here would bring a suitcase for a one-night trip?",
+"Would you rather fight one horse-sized duck or a hundred duck-sized horses?",
+"What food would you happily eat every day until you die?",
+"What is the weirdest food combination you secretly love?",
+"You can only speak in song lyrics for a day. Which song ruins your life?",
+"What is the dumbest way you've ever hurt yourself?",
+"Would you rather have spaghetti for hair or sweat ketchup?",
+"What is your most useless talent? Show us",
+"Which fictional character would you be the worst flatmate for?",
+"You get to add one new law. It has to be petty. What is it?",
+"What is the silliest thing you've ever argued about and won?",
+"What would your last meal be, and who's cooking?",
+"If animals could talk, which one would be the rudest?",
+"What is the worst thing you've ever cooked? Did anyone eat it?",
+"You're invisible for ten minutes. What's the pettiest thing you do?",
+"What ridiculous thing did you spend money on this year?",
+"What is the funniest thing you've seen someone do in public?",
+"Would you rather always have wet socks or always have a tiny stone in your shoe?",
+"What word do you always say wrong or spell wrong?",
+"What is your signature dance move? One demonstration, please",
+"What smell takes you straight back to school?",
+"You must rename yourself tonight. What is your new name?",
+"What is the longest you've worn the same clothes?",
+"What is a completely normal thing that scares you?",
+"What would you do with a pet elephant you couldn't sell or give away?",
+"What film can you quote almost word for word? Give us a line",
+"If your life had a laugh track, when would it have played today?",
+"What is the most ridiculous lie you believed as a child?",
+"Would you rather sneeze glitter or hiccup bubbles?",
+"What is the worst thing to say in a job interview? Say it with confidence",
+"What snack would you fight a stranger for?",
+"What is the oldest thing in your fridge right now?",
+"What did you do the last time you thought nobody could see you?",
+"If you were a crisp flavour, what would you be called?",
+"What is the strangest thing you've ever found in a pocket?",
+"What is your worst autocorrect disaster?",
+"Which sport would you win a medal in if everyone else were also terrible?",
+"What would you say if you walked out on stage at the wrong concert?",
+"What is the most childish thing you still do?",
+"Would you rather have a butler who judges you or a dog that can talk back?",
+"What was the last thing that made you laugh until it hurt?"];
 const TRICKY=[
 [0,"What is the biggest favour you've done that nobody thanked you for?"],
 [0,"Who here would you want on your side in a fight?"],
@@ -344,7 +436,61 @@ const TRICKY=[
 [0,"You can save only one person in this room. Who, and why not {p}?"],[0,"Who in this room would you never lend money to?"],[0,"What is one thing {p} does that secretly annoys you?"],[0,"Who here is the worst liar? Give an example"],[0,"Swap lives with someone here for a month. Who do you pick?"],[0,"Who in this room will be the richest in ten years? Who will be the poorest?"],[0,"What was your honest first impression of {p}?"],[0,"What is something everyone here believes about you that isn't true?"],[0,"Would you rather lose your best friend or all your savings? No middle answer"],[0,"What is the biggest secret you've kept from your family?"],[0,"Who in this room gives the worst advice?"],[0,"If we read out your last ten searches, which one would you have to explain?"],[0,"Which friend here would you not take on a long trip?"],[0,"What have you blamed on someone else and never confessed?"],[0,"When did you last cry, and what was it about?"],[0,"What compliment do you get that you secretly disagree with?"],[0,"If {p} were your boss, how long would you last?"],[0,"What is a rule you break every week?"],
 [0,"Who in this room would you call first in an emergency? Who last?"],[0,"What do you pretend to like because everyone else does?"],[0,"What is one thing you'd change about {p}?"],[0,"Would you rather know what everyone here thinks of you, or never know?"],[0,"What is the meanest thing you've said about a friend?"],[0,"Who here do you think talks about you behind your back?"],[0,"You find a wallet full of cash and nobody saw you. What do you really do?"],[0,"What is something you're jealous of about {p}?"],[0,"Who in this room has changed the most, for better or worse?"],[0,"What is the most childish argument you've had this year?"],[0,"What have you lied about in a job interview?"],[0,"If you had to cut one person here out of the group chat, who goes?"],[0,"Which of your friends would survive prison? Which wouldn't last a day?"],[0,"What do you owe someone an apology for?"],[0,"What is the last thing you lied about?"],[0,"What habit of yours would shock people who only know you from work?"],[0,"Whose phone in this room would you most like to read?"],[0,"What is your most unpopular opinion? Defend it for 20 seconds"],[0,"What is something you've never told {p}, but probably should?"],[0,"If your parents saw everything you did last month, what would upset them most?"],
 [1,"Who in this room would you date if you had to choose?"],[1,"Kiss, marry, avoid: pick three people everyone here knows"],[1,"Your partner and your best friend are fighting. Your partner is wrong. Whose side do you take?"],[1,"Have you ever fancied a friend's partner?"],[1,"Would you go through your partner's phone if you knew you'd never get caught?"],[1,"Your best friend's partner flirts with you. Do you tell them?"],[1,"Have you ever said \"I love you\" without meaning it?"],[1,"Who here is the biggest flirt? Prove it"],[1,"What is the worst reason you've ever ghosted someone?"],[1,"Would you take your ex back for a very large amount of money? Name the amount"],[1,"Have you ever dated two people at the same time?"],[1,"Which of your exes would you still answer at 2 a.m.?"],[1,"What is the biggest lie on your dating profile, or the one you'd write?"],[1,"Rate {p}'s flirting skills out of 10 and explain the score"],[1,"Would you rather be cheated on or be the one who cheats?"],[1,"Who here would you trust least alone with your partner?"],[1,"What is the most jealous thing you've ever done?"],[1,"Have you ever liked someone in this room? You can say yes without a name"],[1,"What would you do if you saw {p}'s partner on a dating app?"],[1,"What is a red flag you know you have?"],[1,"Looks, money or humour. You can only have two. Which one goes?"],[1,"What have you done drunk that you still haven't told this group?"],
-[2,"What is the longest you've gone without, and how did it end?"],[2,"Have you ever faked it? How often, and were you convincing?"],[2,"What is the biggest turn-off someone has done in the moment?"],[2,"Have you ever hooked up with someone you regretted by morning?"],[2,"Great sex with no love, or great love with no sex?"],[2,"What is your number? Or let the group guess and say higher or lower"],[2,"Who do you think here is the wildest in bed? Explain your reasoning"],[2,"Have you ever sent a photo you wish you could unsend?"],[2,"Friends with benefits: a good idea or a lie people tell themselves?"],[2,"What is the strangest place you've been in the mood?"],[2,"What is one thing a partner asked for that you said no to?"],[2,"Have you ever thought about someone else at the wrong moment?"]].concat(Q.map(x=>[x[0],x[1]]));
+[2,"What is the longest you've gone without, and how did it end?"],[2,"Have you ever faked it? How often, and were you convincing?"],[2,"What is the biggest turn-off someone has done in the moment?"],[2,"Have you ever hooked up with someone you regretted by morning?"],[2,"Great sex with no love, or great love with no sex?"],[2,"What is your number? Or let the group guess and say higher or lower"],[2,"Who do you think here is the wildest in bed? Explain your reasoning"],[2,"Have you ever sent a photo you wish you could unsend?"],[2,"Friends with benefits: a good idea or a lie people tell themselves?"],[2,"What is the strangest place you've been in the mood?"],[2,"What is one thing a partner asked for that you said no to?"],[2,"Have you ever thought about someone else at the wrong moment?"]].concat(Q.map(x=>[x[0],x[1]]),[
+[0,"What is the most annoying thing about going out with {p}?"],
+[0,"What does {p} think they're good at, but really aren't?"],
+[0,"If {p} went missing, where would you look first?"],
+[0,"What is a secret you think {p} is keeping from us?"],
+[0,"Would you let {p} plan your birthday? What would go wrong?"],
+[0,"What is the best thing {p} has ever done for you? Nothing is an answer too"],
+[0,"If you had to live with {p} for a year, what rule would you set on day one?"],
+[0,"Would you lend {p} a month's salary? Would you see it again?"],
+[0,"What is one lie you've told {p}?"],
+[0,"If {p} ran the country, what would be the first disaster?"],
+[0,"What would {p} be arrested for?"],
+[0,"Who would win an argument, you or {p}? Prove it with an example"],
+[0,"What do you and {p} never agree on?"],
+[0,"What should {p} stop wearing, saying or doing?"],
+[0,"If you could read {p}'s mind for one minute, what are you scared to hear?"],
+[0,"Would you trust {p} to keep your biggest secret? Why or why not?"],
+[0,"What is your favourite embarrassing story about {p}?"],
+[0,"If {p} got famous, would they still reply to you?"],
+[0,"Give {p} one piece of advice they really need to hear"],
+[0,"What would you write on {p}'s dating profile without asking them?"],
+[1,"What kind of partner does {p} really need?"],
+[1,"What do you think {p} is like on a first date?"],
+[1,"If {p} set you up on a blind date, would you trust their choice?"],
+[1,"What is {p}'s biggest red flag?"],
+[1,"Would you let {p} go through your messages for five minutes?"],
+[1,"What do you think {p}'s exes say about them?"],
+[1,"Who is the better flirt, you or {p}? The room decides"],
+[1,"If you and {p} were married, what would you fight about first?"],
+[1,"Would you swap your love life for {p}'s?"],
+[1,"Your ex starts dating {p}. What do you do?"],
+[1,"Who in the world would be {p}'s perfect match?"],
+[1,"What is the worst dating decision you've watched {p} make?"],
+[1,"If {p} had to write a breakup text for you, how bad would it be?"],
+[1,"Would you kiss {p} to win a free holiday?"],
+[1,"What would {p} do on a night out that they'd deny the next day?"],
+[1,"Do you think {p} has ever had a crush on someone in this room?"],
+[1,"What is the most attractive thing about {p}? No jokes"],
+[1,"Would you tell {p} if you saw their partner with someone else?"],
+[2,"How wild do you think {p} is behind closed doors, out of 10?"],
+[2,"What do you think {p}'s biggest turn-on is?"],
+[2,"Guess {p}'s number. {p} only says higher or lower"],
+[2,"Would you rather swap bedroom stories with {p} or with your boss?"],
+[2,"What do you think is in {p}'s bedside drawer?"],
+[2,"Do you think {p} is loud or quiet? Explain how you know"],
+[2,"What is the strangest place you think {p} has done it?"],
+[2,"Who has had the wilder year, you or {p}?"],
+[2,"If {p} gave a class on sex, what would the title be?"],
+[2,"Would you ever read {p}'s private messages out loud if they dared you?"],
+[2,"Do you think {p} has ever sent a photo they regret?"],
+[2,"What song do you think {p} puts on to set the mood?"],
+[2,"Who is more likely to have a one-night stand this month, you or {p}?"],
+[2,"What do you think {p} would never admit to in this room?"],
+[2,"Truth: have you ever wondered what {p} is like in bed?"],
+[2,"What costume would {p} pick for a private party for two?"]],FUN.map(x=>[0,x]));
 function startWho(){g.order=shuffle(g.players.map(p=>p.id));g.t=0;g.lap=1;g.laps=[2,3,5][cfg.len];g.phase="turn";R()}
 const paper=(x,k="")=>`<div class="paper ask ${k}">${esc(x)}</div>`,now=()=>g.order[g.t];
 const W={
@@ -352,7 +498,16 @@ turn:()=>bar(`Round ${g.lap} of ${g.laps}`)+stage(`<div class="eye">Pass the lap
 ask:()=>bar(`${nm(now())} is answering`)+stage(`${paper(g.q,"flip")}${how("Read it out loud, then answer it honestly.")}<div class="row">${b("ans","Answered","","main")}${b("reQ","Different question")}${b("no","I refuse")}</div>`),
 pay:()=>bar(`${nm(now())} refused`)+stage(`<div class="stamp">Then do this!</div>${paper(g.q,"flip")}<div class="row">${b("skipT","Done, next player","","main")}</div>`),
 wend(){const r=on().sort((x,y)=>x.no-y.no),lo=r[0].no,top=r.filter(p=>p.no==lo),z=r[r.length-1];return bar("Game over")+stage(`<div class="eye">${lo?"Most honest tonight":"Answered everything"}</div><h1 class="big gold">${top.length>5?`${top.length} brave people`:top.map(p=>esc(p.name)).join(", ")}</h1>${z.no>lo?how(`Hiding the most: <b>${r.filter(p=>p.no==z.no).map(p=>esc(p.name)).join(", ")}</b>, who refused ${z.no} time${z.no>1?"s":""}.`):how("Nobody has anything left to hide.")}<div class="row">${b("start","Play again","who","main")}${b("home","Home")}</div>`)+confetti()}};
-function newAsk(){g.q=sub(draw("q",TRICKY)[0],now());g.phase="ask";beep(500,.1);beep(750,.15,"triangle",.14,.1);R()}
+/* Each question has a topic (silly, dating or normal) and is either about people in the room or general.
+   Nobody gets two dating or two general ones in a row, and names go to whoever was mentioned least. */
+const named=x=>x.includes("{p}"),room=x=>named(x)||/\bhere\b|this room|this group|of your friends/i.test(x),
+silly=new Set(FUN),topicOf=x=>x.s==9?"any":x.s?"dating":silly.has(x.a[0])?"silly":"normal";
+function newAsk(){const me=P(now()),again=g.phase=="ask";
+  if(!again){me.room=me.room===false||Math.random()<(me.room?.45:.6);me.topic=me.topic!="dating"&&Math.random()<[0,.3,.6][cfg.spice]?"dating":Math.random()<.55?"silly":"normal"}
+  const t=x=>[me.topic,"any"].includes(topicOf(x)),calm=x=>topicOf(x)!="dating",near=x=>room(x.a[0])==me.room,n=me.room&&Math.random()<.65;
+  let q=draw("q",TRICKY,x=>t(x)&&near(x)&&named(x.a[0])==n,x=>t(x)&&near(x),x=>calm(x)&&near(x),t,calm)[0];
+  if(named(q)){const o=on().filter(p=>p!=me),lo=Math.min(...o.map(p=>p.men||0)),who=pick(o.filter(p=>(p.men||0)==lo));who.men=(who.men||0)+1;q=q.split("{p}").join(who.name)}
+  g.q=q;g.phase="ask";beep(500,.1);beep(750,.15,"triangle",.14,.1);R()}
 function whoNext(){do{g.t++;if(g.t>=g.order.length){g.t=0;g.lap++;if(g.lap>g.laps){g.phase="wend";yay();return R()}}}while(!P(now()).on);g.phase="turn";R()}
 
 /* ---------- DARE ISLAND ---------- */

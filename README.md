@@ -4,7 +4,7 @@ Party games for 7 to 15 adults sharing one laptop. No install and no internet ne
 
 **To play:** download this repository and open `index.html` in Chrome or Edge.
 
-- **Velvet Confessions:** get a tricky question, answer it out loud, pass the laptop on. Refuse and you do a dare.
+- **Velvet Confessions:** every question is about someone in the room. Answer it out loud, see the laptop's funny answer, pass it on. Refuse and you do a dare.
 - **Dare Island:** roll, move, and face the challenge you land on. First to the crown wins.
 
 Also included: Fishbowl (`fishbowl.html`) and a set of quick mini-games (`mini-games.html`).
